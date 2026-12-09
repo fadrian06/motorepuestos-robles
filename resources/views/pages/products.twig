@@ -18,7 +18,8 @@
       id: {{ product.id }},
       name: '{{ product.name|e('js') }}',
       category: '{{ product.category|e('js') }}',
-      price: {{ product.price }}
+      price: {{ product.price }},
+      availableQuantity: {{ product.available_quantity }}
     }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
@@ -161,6 +162,7 @@
                   <th style="width: 80px;"># ID</th>
                   <th>Producto</th>
                   <th style="width: 160px;">Categoría</th>
+                  <th style="width: 150px;">Disponibilidad</th>
                   <th style="text-align: right; width: 120px;">Precio (USD)</th>
                   <th style="text-align: right; width: 180px;">Acciones</th>
                 </tr>
@@ -189,6 +191,15 @@
                     <!-- Categoría -->
                     <td>
                       <span class="badge-pill badge-blue" x-text="product.category"></span>
+                    </td>
+
+                    <!-- Disponibilidad -->
+                    <td>
+                      <span
+                        class="badge-pill"
+                        :class="product.availableQuantity > 0 ? 'badge-blue' : 'badge-red'"
+                        x-text="product.availableQuantity > 0 ? product.availableQuantity + ' disponibles' : 'Agotado'"
+                      ></span>
                     </td>
 
                     <!-- Precio -->
