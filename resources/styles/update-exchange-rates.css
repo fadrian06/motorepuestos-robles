@@ -214,14 +214,22 @@ body.w3-dark-mode {
 }
 
 .input-wrapper {
-  position: relative;
   display: flex;
   align-items: center;
+  background-color: var(--w3-surface-alt);
+  border: 1px solid var(--w3-border-color);
+  border-radius: 8px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.input-wrapper:focus-within {
+  border-color: var(--brand-red);
+  box-shadow: 0 0 0 3px var(--brand-red-glow);
 }
 
 .input-prefix {
-  position: absolute;
-  left: 14px;
+  flex-shrink: 0;
+  padding-left: 14px;
   font-weight: 700;
   font-size: 14px;
   color: #71717a;
@@ -233,22 +241,16 @@ body.w3-dark-mode {
 }
 
 .form-input {
+  min-width: 0;
   width: 100%;
-  background-color: var(--w3-surface-alt);
+  background-color: transparent;
   color: var(--w3-text-color);
-  border: 1px solid var(--w3-border-color);
-  border-radius: 8px;
-  padding: 12px 16px 12px 58px;
+  border: 0;
+  padding: 12px 16px 12px 10px;
   font-size: 15px;
   font-weight: 600;
   outline: none;
   box-sizing: border-box;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.form-input:focus {
-  border-color: var(--brand-red);
-  box-shadow: 0 0 0 3px var(--brand-red-glow);
 }
 
 .form-hint {

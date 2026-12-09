@@ -8,6 +8,7 @@
 }
 body {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -27,8 +28,11 @@ body.w3-dark-mode {
 .auth-card {
   width: 100%;
   max-width: 440px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   border-radius: 14px;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   background-color: var(--w3-surface);
   color: var(--w3-text-color);
   border: none;
