@@ -124,9 +124,7 @@ final readonly class RegisterSale implements RequestHandlerInterface
 
         $code = trim($validated['code']);
         if ($code === '') {
-            $this->flash->set(['code' => 'El código de venta es obligatorio.']);
-
-            return $this->redirect('/ventas/registrar');
+            $code = sprintf('VEN-%s-%s', date('Y'), strtoupper(bin2hex(random_bytes(8))));
         }
 
         $db = $this->auth->db();
