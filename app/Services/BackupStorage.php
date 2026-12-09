@@ -14,6 +14,8 @@ use Throwable;
 final readonly class BackupStorage
 {
     private const LIMIT = 10;
+    private const FILE_PERMISSIONS = 0o600;
+    private const DIRECTORY_PERMISSIONS = 0o700;
     private const NAME_PATTERN = '/^respaldo-\d{8}-\d{6}-\d{6}-[a-f0-9]{16}\.json$/D';
 
     public function __construct(
@@ -121,7 +123,7 @@ final readonly class BackupStorage
             try {
                 if (
                     DIRECTORY_SEPARATOR !== '\\'
-                    && !chmod($temporaryPath, permissions: 0o600)
+                    && !chmod($temporaryPath, self::FILE_PERMISSIONS)
                 ) {
                     throw new RuntimeException(
                         'No se pudo proteger el archivo de respaldo.',
@@ -239,7 +241,10 @@ final readonly class BackupStorage
         $directory = $parent . DIRECTORY_SEPARATOR . $name;
         $this->ensurePrivatePath($directory);
 
-        if (!is_dir($directory) && !mkdir($directory, permissions: 0o700)) {
+        if (
+            !is_dir($directory)
+            && !mkdir($directory, self::DIRECTORY_PERMISSIONS)
+        ) {
             throw new RuntimeException(
                 'No se pudo crear el directorio de respaldos.',
             );
