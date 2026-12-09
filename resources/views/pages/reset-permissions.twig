@@ -34,6 +34,17 @@
   },
   clearAll() {
     this.selectedPermissions = [];
+  },
+  categoryClass(category) {
+    return {
+      Clientes: "badge-red",
+      Vendedores: "badge-blue",
+      Cotizaciones: "badge-green",
+      Proveedores: "badge-purple",
+      Productos: "badge-orange",
+      Compras: "badge-cyan",
+      Ventas: "badge-indigo"
+    }[category] || "badge-gray";
   }
 }'>
   {{ include('components/sidebar-backdrop.twig') }}
@@ -128,7 +139,7 @@
                         <span style="font-weight: 700; font-size: 14px;" x-text="perm.name"></span>
                         <span
                           class="badge-pill"
-                          :class="perm.category === 'Clientes' ? 'badge-red' : 'badge-gray'"
+                          :class="categoryClass(perm.category)"
                           style="font-size: 10px;"
                           x-text="perm.category"
                         ></span>
