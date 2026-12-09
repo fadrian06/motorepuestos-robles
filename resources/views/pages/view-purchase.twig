@@ -1,0 +1,126 @@
+{% extends "components/layout-guest.twig" %}
+
+{% block head %}
+  {{ parent() }}
+  <link rel="stylesheet" href="/resources/styles/register-purchase.css">
+{% endblock %}
+
+{% block title %}Detalle de Compra #{{ purchase.id }}{% endblock %}
+
+{% block content %}
+<body>
+  {{ include('components/sidebar-backdrop.twig') }}
+  {{ include('components/app-sidebar.twig', {active: '/compras'}) }}
+
+  <div class="app-main">
+    {{ include('components/app-topbar.twig', {
+      title: 'Detalle de Compra',
+      badge: purchase.supplier_invoice_code,
+    }) }}
+
+    <main style="padding: 24px; flex: 1;">
+      <div style="margin-bottom: 24px;">
+        {{ include('components/breadcrumbs.twig', {links: [{href: '/compras', label: 'Compras'}], current: 'Compra #' ~ purchase.supplier_invoice_code}, with_context = false) }}
+        <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;">
+            Detalle de Compra #{{ purchase.id }}
+          </h2>
+          <a href="/compras" class="btn-secondary" style="font-size: 13px;">
+            &larr; Volver al Historial
+          </a>
+        </div>
+      </div>
+
+      {{ include('components/alert-error.twig') }}
+
+      <section class="panel-card" style="margin-bottom: 20px;">
+        <div class="panel-header">
+          <div style="font-weight: 700; font-size: 15px;">Datos de la Orden de Compra</div>
+          {% if purchase.verified_at is not null %}
+            <span class="badge-pill" style="background: rgba(34, 197, 94, 0.12); color: #16a34a;">Verificada</span>
+          {% else %}
+            <span class="badge-pill" style="background: rgba(245, 158, 11, 0.12); color: #d97706;">Pendiente</span>
+          {% endif %}
+        </div>
+        <div style="padding: 24px;">
+          <div class="w3-row-padding" style="margin: 0 -8px;">
+            <div class="w3-col l6 m12" style="padding: 0 8px; margin-bottom: 16px;">
+              <div class="form-label">Proveedor</div>
+              <div style="font-size: 15px; font-weight: 700;">{{ purchase.supplier_name }}</div>
+              <div style="font-size: 13px; color: #71717a;">Alias: {{ purchase.supplier_alias }}</div>
+            </div>
+            <div class="w3-col l6 m12" style="padding: 0 8px; margin-bottom: 16px;">
+              <div class="form-label">Código / Factura del proveedor</div>
+              <div style="font-size: 15px; font-weight: 700; font-family: monospace;">{{ purchase.supplier_invoice_code }}</div>
+            </div>
+            <div class="w3-col l6 m12" style="padding: 0 8px; margin-bottom: 16px;">
+              <div class="form-label">Fecha de compra</div>
+              <div>{{ purchase.created_at }}</div>
+            </div>
+            <div class="w3-col l6 m12" style="padding: 0 8px; margin-bottom: 16px;">
+              <div class="form-label">Registrada por</div>
+              <div>{{ purchase.user_email }}</div>
+            </div>
+            <div class="w3-col l6 m12" style="padding: 0 8px;">
+              <div class="form-label">Fecha de verificación</div>
+              <div>{{ purchase.verified_at ?? '—' }}</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card">
+        <div class="panel-header">
+          <div style="font-weight: 700; font-size: 15px;">Ítems de la Compra</div>
+          <span class="badge-pill badge-gray">{{ items|length }} ítem(s)</span>
+        </div>
+        <div style="padding: 0 24px 24px;">
+          <div style="overflow-x: auto; margin-top: 16px;">
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th>Producto</th>
+                  <th style="text-align: right;">Cantidad</th>
+                  <th style="text-align: right;">Costo unitario (USD)</th>
+                  <th style="text-align: right;">Subtotal (USD)</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in items %}
+                  <tr>
+                    <td>
+                      <div style="font-weight: 700;">{{ item.product_name }}</div>
+                      <div style="font-size: 12px; color: #71717a;">{{ item.product_category }}</div>
+                    </td>
+                    <td style="text-align: right; font-family: monospace;">{{ item.quantity }}</td>
+                    <td style="text-align: right; font-family: monospace;">${{ item.cost|number_format(2, '.', ',') }}</td>
+                    <td style="text-align: right; font-weight: 700; font-family: monospace;">${{ item.subtotal|number_format(2, '.', ',') }}</td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td colspan="4" style="text-align: center; color: #71717a;">Esta compra no tiene ítems registrados.</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" style="text-align: right; font-weight: 700;">Total de la compra</td>
+                  <td style="text-align: right; font-weight: 800; color: #22c55e; font-family: monospace;">${{ totalUSD|number_format(2, '.', ',') }} USD</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div style="margin-top: 16px; text-align: right;">
+            <button type="button" class="btn-secondary" onclick="window.print()">Imprimir</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    {{ include(
+      'components/footer-guest.twig',
+      {page_title: 'Detalle de compra por lote'},
+    ) }}
+  </div>
+</body>
+{% endblock %}

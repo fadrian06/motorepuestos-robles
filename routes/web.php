@@ -40,6 +40,7 @@ use App\Http\Handlers\UpdatePurchase;
 use App\Http\Handlers\UpdateSupplier;
 use App\Http\Handlers\VerifyEmail;
 use App\Http\Handlers\VerifyPurchase;
+use App\Http\Handlers\ViewPurchase;
 use App\Http\Handlers\ViewSale;
 use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\Authorize;
@@ -370,60 +371,7 @@ return new readonly class implements RouterFactory {
             ),
         );
 
-        $router->attach(
-            ['GET'],
-            ['#^/compras$#'],
-            new QueueRequestHandler(
-                ListPurchases::class,
-                Authenticate::class,
-                EnsureEmailIsVerified::class,
-                $authorize->withPermissions(Permission::ViewPurchases),
-            ),
-        );
-
-        $router->attach(
-            ['GET', 'POST'],
-            ['#^/compras/registrar$#'],
-            new QueueRequestHandler(
-                RegisterPurchase::class,
-                Authenticate::class,
-                EnsureEmailIsVerified::class,
-                $authorize->withPermissions(Permission::RegisterPurchase),
-            ),
-        );
-
-        $router->attach(
-            ['GET', 'POST'],
-            ['#^/compras/(?<id>\d+)$#'],
-            new QueueRequestHandler(
-                UpdatePurchase::class,
-                Authenticate::class,
-                EnsureEmailIsVerified::class,
-                $authorize->withPermissions(Permission::UpdatePurchase),
-            ),
-        );
-
-        $router->attach(
-            ['GET'],
-            ['#^/compras/(?<id>\d+)/eliminar$#'],
-            new QueueRequestHandler(
-                DeletePurchase::class,
-                Authenticate::class,
-                EnsureEmailIsVerified::class,
-                $authorize->withPermissions(Permission::DeletePurchase),
-            ),
-        );
-
-        $router->attach(
-            ['GET'],
-            ['#^/compras/(?<id>\d+)/verificar$#'],
-            new QueueRequestHandler(
-                VerifyPurchase::class,
-                Authenticate::class,
-                EnsureEmailIsVerified::class,
-                $authorize->withPermissions(Permission::VerifyPurchase),
-            ),
-        );
+        $this->attachPurchaseRoutes($router, $authorize);
 
         $router->attach(
             ['GET'],
@@ -470,5 +418,74 @@ return new readonly class implements RouterFactory {
         );
 
         return $router;
+    }
+
+    private function attachPurchaseRoutes(Router $router, Authorize $authorize): void
+    {
+        $router->attach(
+            ['GET'],
+            ['#^/compras$#'],
+            new QueueRequestHandler(
+                ListPurchases::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ViewPurchases),
+            ),
+        );
+
+        $router->attach(
+            ['GET', 'POST'],
+            ['#^/compras/registrar$#'],
+            new QueueRequestHandler(
+                RegisterPurchase::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::RegisterPurchase),
+            ),
+        );
+
+        $router->attach(
+            ['GET', 'POST'],
+            ['#^/compras/(?<id>\d+)$#'],
+            new QueueRequestHandler(
+                UpdatePurchase::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::UpdatePurchase),
+            ),
+        );
+
+        $router->attach(
+            ['GET'],
+            ['#^/compras/(?<id>\d+)/ver$#'],
+            new QueueRequestHandler(
+                ViewPurchase::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ViewPurchases),
+            ),
+        );
+
+        $router->attach(
+            ['GET'],
+            ['#^/compras/(?<id>\d+)/eliminar$#'],
+            new QueueRequestHandler(
+                DeletePurchase::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::DeletePurchase),
+            ),
+        );
+
+        $router->attach(
+            ['GET'],
+            ['#^/compras/(?<id>\d+)/verificar$#'],
+            new QueueRequestHandler(
+                VerifyPurchase::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::VerifyPurchase),
+            ),
+        );
     }
 };
