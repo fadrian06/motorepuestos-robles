@@ -110,9 +110,15 @@ final readonly class RegisterSale implements RequestHandlerInterface
         /** @var array */
         $body = $request->getParsedBody();
 
+        if (isset($body['code']) && !is_string($body['code'])) {
+            $this->flash->set(['code' => 'El código de venta debe ser texto.']);
+
+            return $this->redirect('/ventas/registrar');
+        }
+
         /** @var false|array<string, string> */
         $validated = $this->form->validate($body, [
-            'code' => 'string',
+            'code' => 'optional|string',
             'client_id' => 'string',
         ]);
 
@@ -122,7 +128,7 @@ final readonly class RegisterSale implements RequestHandlerInterface
             return $this->redirect('/ventas/registrar');
         }
 
-        $code = trim($validated['code']);
+        $code = trim($validated['code'] ?? '');
         if ($code === '') {
             $code = sprintf('VEN-%s-%s', date('Y'), strtoupper(bin2hex(random_bytes(8))));
         }
