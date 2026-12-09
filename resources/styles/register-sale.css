@@ -282,7 +282,7 @@ body.w3-dark-mode .items-table th {
 .items-table td {
   padding: 10px 14px;
   border-bottom: 1px solid var(--w3-border-light);
-  vertical-align: middle;
+  vertical-align: top;
 }
 
 .item-input {
