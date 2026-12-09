@@ -52,7 +52,7 @@ motorepuestos-robles/
 
 | Módulo | Rutas | Handlers | Vistas Twig |
 | :--- | :--- | :--- | :--- |
-| **Dashboard** | `GET /` | `Dashboard` | `resources/views/pages/dashboard.twig` |
+| **Panel de Control** | `GET /` | `Dashboard` | `resources/views/pages/dashboard.twig` |
 | **Productos** | `GET /productos`<br>`GET,POST /productos/registrar`<br>`GET,POST /productos/{id}`<br>`GET /productos/{id}/eliminar` | `ListProducts`<br>`RegisterProduct`<br>`UpdateProduct`<br>`DeleteProduct` | `pages/products.twig`<br>`pages/register-product.twig`<br>`pages/update-product.twig` |
 | **Compras / Lotes** | `GET /compras`<br>`GET,POST /compras/registrar`<br>`GET,POST /compras/{id}`<br>`GET /compras/{id}/eliminar`<br>`GET /compras/{id}/verificar` | `ListPurchases`<br>`RegisterPurchase`<br>`UpdatePurchase`<br>`DeletePurchase`<br>`VerifyPurchase` | `pages/purchases.twig`<br>`pages/register-purchase.twig`<br>`pages/update-purchase.twig` |
 | **Proveedores** | `GET /proveedores`<br>`GET,POST /proveedores/registrar`<br>`GET,POST /proveedores/{id}`<br>`GET /proveedores/{id}/eliminar` | `ListSuppliers`<br>`RegisterSupplier`<br>`UpdateSupplier`<br>`DeleteSupplier` | `pages/suppliers.twig`<br>`pages/register-supplier.twig`<br>`pages/update-supplier.twig` |
@@ -116,7 +116,7 @@ motorepuestos-robles/
 
 2. **Vistas Twig & UI:**
    - Mantener el sistema de diseño existente: Dark/Light mode con Alpine.js (`:class="{ 'w3-dark-mode': isDarkMode }"`).
-   - Sidebar consistente: Todos los menús deben incluir los enlaces principales (*Dashboard, Clientes, Proveedores, Vendedores, Tasas de Cambio, Catálogo de Productos, Inventario y Lotes, POS, Actualizar Contraseña, Cerrar Sesión*).
+   - Sidebar consistente: Todos los menús deben incluir los enlaces principales (*Panel de Control, Clientes, Proveedores, Vendedores, Tasas de Cambio, Catálogo de Productos, Inventario y Lotes, POS, Actualizar Contraseña, Cerrar Sesión*).
    - Para tablas con búsqueda en vivo, pasar los datos a Alpine mediante array serializado en JSON o Twig loop:
      ```twig
      suppliersList: [

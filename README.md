@@ -122,7 +122,7 @@ motorepuestos-robles/
 
 | Módulo | Rutas | Descripción |
 | :--- | :--- | :--- |
-| **Dashboard** | `GET /` | Panel principal de métricas y accesos rápidos de operaciones. |
+| **Panel de Control** | `GET /` | Panel principal de métricas y accesos rápidos de operaciones. |
 | **Productos** | `GET /productos`<br>`GET,POST /productos/registrar`<br>`GET,POST /productos/{id}`<br>`GET /productos/{id}/eliminar` | Catálogo de repuestos, registro, edición y eliminación de productos. |
 | **Compras / Lotes** | `GET /compras`<br>`GET,POST /compras/registrar`<br>`GET,POST /compras/{id}`<br>`GET /compras/{id}/eliminar`<br>`GET /compras/{id}/verificar` | Control de compras por lote, registro atómico con ítems, edición, verificación de inmutabilidad y eliminación. |
 | **Proveedores** | `GET /proveedores`<br>`GET,POST /proveedores/registrar`<br>`GET,POST /proveedores/{id}`<br>`GET /proveedores/{id}/eliminar` | Directorio, alta, modificación y eliminación con confirmación modal. |

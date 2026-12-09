@@ -38,7 +38,7 @@ Toda vista del panel administrativo se compone de:
 1. **Sidebar Persistente (`.app-sidebar`):**
    - Cabecera con avatar/banner de la empresa y nombre adaptable en varias líneas.
    - Grupos de navegación:
-     - **Principal:** Dashboard (`/`).
+     - **Principal:** Panel de Control (`/`).
      - **Gestión de Negocio:** Clientes (`/clientes`), Proveedores (`/proveedores`), Vendedores (`/vendedores`), Tasas de Cambio (`/cotizaciones`).
      - **Módulos de Repuestos:** Catálogo de Productos (`/productos`), Inventario y Lotes (`/compras`), Punto de Venta (`#pos`).
      - **Sistema y Seguridad:** Actualizar Contraseña (`/actualizar-clave`), Cerrar Sesión (`/salir`).
@@ -50,7 +50,7 @@ Toda vista del panel administrativo se compone de:
    - Botón de acceso rápido a Cerrar Sesión.
 3. **Contenido Principal (`.app-main` -> `<main>`):**
    - **Alertas de Error:** Incluir siempre `{{ include('components/alert-error.twig') }}` al inicio del contenido principal para mostrar errores flash.
-   - Migas de pan de navegación (`Dashboard > Módulo > Acción`).
+   - Migas de pan de navegación (`Panel de Control > Módulo > Acción`).
    - Título principal y subtítulo de contexto.
    - Tarjetas de resumen métrico (`.kpi-card`).
    - Panel de datos o formulario (`.panel-card`).
