@@ -43,10 +43,12 @@ $viewFactory = require_once __DIR__ . '/config/view.php';
 $container->singleton(Auth::class, $authFactory);
 $container->bind(PHPMailer::class, $mailFactory);
 $container->singleton(Environment::class, $viewFactory);
+
 $container->singleton(
     DatabaseBackup::class,
     DatabaseBackup::fromEnvironment(...),
 );
+
 $container->singleton(
     BackupStorage::class,
     BackupStorage::fromEnvironment(...),
