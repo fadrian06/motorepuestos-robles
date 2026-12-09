@@ -116,7 +116,7 @@ motorepuestos-robles/
 
 2. **Vistas Twig & UI:**
    - Mantener el sistema de diseño existente: Dark/Light mode con Alpine.js (`:class="{ 'w3-dark-mode': isDarkMode }"`).
-   - Sidebar consistente: Todos los menús deben incluir los enlaces principales (*Panel de Control, Clientes, Proveedores, Vendedores, Tasas de Cambio, Catálogo de Productos, Inventario y Lotes, POS, Actualizar Contraseña, Cerrar Sesión*).
+   - Sidebar consistente: Todos los menús deben incluir los enlaces principales (*Panel de Control, Clientes, Proveedores, Vendedores, Tasas de Cambio, Productos, Compras, Ventas, Actualizar Contraseña, Cerrar Sesión*).
    - Para tablas con búsqueda en vivo, pasar los datos a Alpine mediante array serializado en JSON o Twig loop:
      ```twig
      suppliersList: [

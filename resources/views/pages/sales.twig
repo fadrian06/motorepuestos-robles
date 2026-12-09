@@ -53,7 +53,7 @@
   <!-- Área principal (Topbar + Contenido) -->
   <div class="app-main">
     {{ include('components/app-topbar.twig', {
-      title: 'Ventas y Comprobantes',
+      title: 'Ventas',
       badge: 'Comprobantes',
     }) }}
 
@@ -66,7 +66,7 @@
         <div>
           {{ include('components/breadcrumbs.twig', {current: 'Ventas', margin: 4}, with_context = false) }}
           <h2 style="margin: 0; font-size: 22px; font-weight: 800; letter-spacing: -0.3px;">
-            Historial de Ventas y Comprobantes
+            Historial de Ventas
           </h2>
           <p style="margin: 4px 0 0; font-size: 13px; color: #71717a;">
             Registro histórico de transacciones realizadas en el punto de venta con trazabilidad por lote y preservación de cotización.
