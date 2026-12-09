@@ -12,18 +12,16 @@ use function Faslatam\PsrFramework\getenv;
 return static function (): Auth {
     $auth = new Auth();
 
-    $auth->config(
-        'password.encode',
-        static fn(
+    $auth->config([
+        'password.encode' => static fn(
             #[SensitiveParameter]
             string $password,
         ): string => (string) Password::hash($password, Password::BCRYPT, [
             'cost' => getenv('BCRYPT_ROUNDS'),
         ]),
-    );
-
-    $auth->config('session', true);
-    $auth->config('token.secret', getenv('TOKEN_SECRET'));
+        'session' => true,
+        'token.secret' => getenv('TOKEN_SECRET'),
+    ]);
 
     $auth->autoConnect();
 
