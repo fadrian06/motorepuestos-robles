@@ -115,9 +115,9 @@ enum Permission
             Permission::VerifyPurchase
                 => 'Permite verificar compras e incorporarlas al inventario.',
             Permission::ViewSales
-                => 'Permite consultar el historial de ventas y facturación.',
+                => 'Permite consultar el historial de ventas y comprobantes.',
             Permission::RegisterSale
-                => 'Permite emitir y registrar nuevas ventas y facturas.',
+                => 'Permite registrar ventas y emitir sus comprobantes.',
         };
     }
 

@@ -14,8 +14,8 @@ Sistema web de gestión comercial y venta de repuestos automotrices con control 
 
 ## Características Principales
 
-- **Gestión de Ventas y Facturación (POS)** — Módulo de Punto de Venta con búsqueda reactiva de productos, selección manual de lote para garantizar trazabilidad, registro de ventas y emisión de facturas.
-- **Gestión de Compras e Inventario por Lote (CRUD Completo)** — Órdenes de compra a proveedores con código de factura, registro de ítems con costo unitario en USD y cantidad, actualización de compras no verificadas, anulación/eliminación atómica con sus ítems, y verificación para inmutabilidad del lote.
+- **Gestión de Ventas y Comprobantes (POS)** — Módulo de Punto de Venta con búsqueda reactiva de productos, selección manual de lote para garantizar trazabilidad, registro de ventas y emisión de comprobantes internos que no son facturas fiscales.
+- **Gestión de Compras e Inventario por Lote (CRUD Completo)** — Órdenes de compra a proveedores con código de la compra, registro de ítems con costo unitario en USD y cantidad, actualización de compras no verificadas, anulación/eliminación atómica con sus ítems, y verificación para inmutabilidad del lote.
 - **Directorio de Clientes** — Registro y administración de compradores particulares y talleres mecánicos para cotizaciones y ventas.
 - **Catálogo de Productos y Repuestos (CRUD Completo)** — Gestión completa de repuestos clasificados por categoría, precio base en USD, búsqueda reactiva y validación legal de margen comercial.
 - **Gestión de Vendedores y Permisos Granulares** — Control de acceso basado en permisos (`App\Enums\Permission`) con gestión de roles y restablecimiento de accesos.
@@ -129,7 +129,7 @@ motorepuestos-robles/
 | **Clientes** | `GET /clientes`<br>`GET,POST /clientes/registrar`<br>`GET,POST /clientes/{id}`<br>`GET /clientes/{id}/eliminar` | Cartera de compradores y talleres automotrices. |
 | **Vendedores** | `GET /vendedores`<br>`GET,POST /vendedores/registrar` | Equipo comercial y asignación de permisos de usuario. |
 | **Cotizaciones** | `GET,POST /cotizaciones` | Ajuste de tasas de cambio operativas USD / VES / COP. |
-| **Ventas / POS** | `GET,POST /ventas`<br>`GET,POST /ventas/registrar` | Registro de ventas, selección de lotes y facturación. |
+| **Ventas / POS** | `GET,POST /ventas`<br>`GET,POST /ventas/registrar` | Registro de ventas, selección de lotes y emisión de comprobantes internos que no son facturas fiscales. |
 | **Autenticación** | `GET,POST /entrar`<br>`GET /salir`<br>`GET,POST /registrarse`<br>`GET,POST /verificar-correo`<br>`GET,POST /recuperar-clave`<br>`GET,POST /restablecer-clave`<br>`GET,POST /actualizar-clave` | Flujo de seguridad, verificación de correo y contraseñas. |
 
 ---
@@ -144,7 +144,7 @@ motorepuestos-robles/
 - **`products`** — Catálogo de repuestos automotrices (`id`, `name`, `category`, `price`).
 - **`purchases`** — Órdenes de compra (`id`, `user_id`, `supplier_id`, `supplier_invoice_code`, `created_at`, `verified_at`).
 - **`purchases_items`** — Lotes y renglones de compra (`id`, `purchase_id`, `product_id`, `quantity`, `cost`).
-- **`sales`** — Cabecera de ventas y facturación (`id`, `user_id`, `client_id`, `total`, `created_at`).
+- **`sales`** — Cabecera de ventas y sus comprobantes internos (`id`, `user_id`, `client_id`, `total`, `created_at`).
 - **`sales_items`** — Detalle de productos vendidos enlazados al lote consumido (`id`, `sale_id`, `purchase_item_id`, `quantity`, `unit_price`).
 - **`payments`** — Gestión de pagos aplicados a cada venta, soportando múltiples monedas y tasas de cambio.
 

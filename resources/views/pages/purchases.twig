@@ -149,7 +149,7 @@
             </svg>
             <input
               type="text"
-              placeholder="Buscar por proveedor, factura, fecha..."
+              placeholder="Buscar por proveedor, comprobante, fecha..."
               x-model="search"
               aria-label="Buscar compra"
             >
@@ -181,7 +181,7 @@
                 <tr>
                   <th style="width: 70px;"># ID</th>
                   <th>Proveedor</th>
-                  <th>Código de Factura</th>
+                  <th>Código</th>
                   <th>Fecha de Compra</th>
                   <th>Estado</th>
                   <th>Verificada</th>
@@ -207,7 +207,7 @@
                       </div>
                     </td>
 
-                    <!-- Código de Factura -->
+                    <!-- Código -->
                     <td>
                       <span class="badge-pill badge-gray" style="font-family: monospace; font-size: 12px;" x-text="purchase.supplier_invoice_code"></span>
                     </td>

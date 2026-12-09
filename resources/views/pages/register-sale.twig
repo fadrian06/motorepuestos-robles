@@ -102,7 +102,7 @@
   <div class="app-main">
     {{ include('components/app-topbar.twig', {
       title: 'Registrar Venta',
-      badge: 'Facturación',
+      badge: 'Comprobante',
     }) }}
 
     <!-- Contenido -->
@@ -157,11 +157,11 @@
             {{ include('components/alert-error.twig') }}
 
             <div class="w3-row-padding" style="margin: 0 -8px;">
-              <!-- Código de Factura/Venta -->
+              <!-- Código de Venta -->
               <div class="w3-col l6 m12" style="padding: 0 8px;">
                 <div class="form-group">
                   <label for="code" class="form-label">
-                    Código de Venta / Factura <span style="color: var(--brand-red);">*</span>
+                    Código de Venta <span style="color: var(--brand-red);">*</span>
                   </label>
                   <input
                     type="text"
@@ -472,7 +472,7 @@
 
     {{ include(
       'components/footer-guest.twig',
-      {page_title: 'Emisión y registro de facturas de venta'},
+      {page_title: 'Emisión y registro de comprobantes de venta'},
     ) }}
   </div>
 </body>
