@@ -68,6 +68,34 @@ Sistema web de gestión comercial y venta de repuestos automotrices con control 
 
 ---
 
+## Respaldos y restauración
+
+En **Sistema y Seguridad → Respaldos**, un usuario con el permiso
+`Gestionar Respaldos` puede crear, descargar o restaurar respaldos de datos.
+También se puede restaurar un archivo JSON descargado anteriormente. El
+servidor conserva los diez respaldos más recientes y elimina automáticamente
+los anteriores al crear uno nuevo.
+
+Los respaldos contienen datos sensibles y no están cifrados. Por defecto se
+guardan en `storage/backups`, con permisos de acceso restringidos al usuario
+que ejecuta PHP. La configuración del servidor debe bloquear el acceso HTTP a
+`storage`; esta protección se administra fuera del repositorio y la aplicación
+no puede comprobarla. El servidor de desarrollo de `composer serve` ignora
+`.htaccess`, por lo que los respaldos son accesibles directamente: úsalo solo
+en localhost y con datos de prueba.
+
+Para usar otra ubicación, configura `BACKUP_DIRECTORY` en `.env` con una ruta
+absoluta fuera de la raíz pública y del proyecto; su directorio padre debe
+existir y ser escribible. Los respaldos creados anteriormente no se trasladan
+automáticamente. Las reglas de rutas de Apache también se administran fuera
+del repositorio.
+
+Restaurar reemplaza los datos actuales y requiere un respaldo del mismo motor
+y con el esquema actual. Descarga y guarda copias externas en un lugar seguro:
+los respaldos en el mismo servidor no protegen contra la pérdida de este.
+
+---
+
 ## Scripts y Herramientas de Desarrollo
 
 El proyecto integra herramientas de análisis estático, formato y pruebas automatizadas:

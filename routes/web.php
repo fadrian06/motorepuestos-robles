@@ -3,13 +3,16 @@
 declare(strict_types=1);
 
 use App\Enums\Permission;
+use App\Http\Handlers\CreateBackup;
 use App\Http\Handlers\Dashboard;
 use App\Http\Handlers\DeleteClient;
 use App\Http\Handlers\DeleteProduct;
 use App\Http\Handlers\DeletePurchase;
 use App\Http\Handlers\DeleteSupplier;
+use App\Http\Handlers\DownloadBackup;
 use App\Http\Handlers\ForgotPassword;
 use App\Http\Handlers\ListClients;
+use App\Http\Handlers\ListBackups;
 use App\Http\Handlers\ListProducts;
 use App\Http\Handlers\ListPurchases;
 use App\Http\Handlers\ListSales;
@@ -22,6 +25,8 @@ use App\Http\Handlers\RegisterSale;
 use App\Http\Handlers\RegisterSeller;
 use App\Http\Handlers\RegisterSupplier;
 use App\Http\Handlers\ResetPassword;
+use App\Http\Handlers\RestoreBackup;
+use App\Http\Handlers\RestoreSavedBackup;
 use App\Http\Handlers\ResetPermissions;
 use App\Http\Handlers\SignIn;
 use App\Http\Handlers\SignOut;
@@ -39,6 +44,7 @@ use App\Http\Middleware\Authenticate;
 use App\Http\Middleware\Authorize;
 use App\Http\Middleware\EnsureEmailIsVerified;
 use App\Http\Middleware\RedirectIfAuthenticated;
+use App\Http\Middleware\VerifyBackupCsrf;
 use App\RouterFactory;
 use Faslatam\PsrFramework\QueueRequestHandler;
 use Faslatam\PsrFramework\Router;
@@ -60,6 +66,64 @@ return new readonly class implements RouterFactory {
         $redirectGuest = $auth->config('redirect.guest');
 
         $router = new Router()->setContainer($container);
+
+        $router->attach(
+            ['GET'],
+            ['#^/respaldos$#'],
+            new QueueRequestHandler(
+                ListBackups::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ManageBackups),
+            ),
+        );
+
+        $router->attach(
+            ['POST'],
+            ['#^/respaldos/crear$#'],
+            new QueueRequestHandler(
+                CreateBackup::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ManageBackups),
+                VerifyBackupCsrf::class,
+            ),
+        );
+
+        $router->attach(
+            ['GET'],
+            ['#^/respaldos/(?<name>respaldo-\d{8}-\d{6}-\d{6}-[a-f0-9]{16}\.json)/descargar$#'],
+            new QueueRequestHandler(
+                DownloadBackup::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ManageBackups),
+            ),
+        );
+
+        $router->attach(
+            ['POST'],
+            ['#^/respaldos/(?<name>respaldo-\d{8}-\d{6}-\d{6}-[a-f0-9]{16}\.json)/restaurar$#'],
+            new QueueRequestHandler(
+                RestoreSavedBackup::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ManageBackups),
+                VerifyBackupCsrf::class,
+            ),
+        );
+
+        $router->attach(
+            ['POST'],
+            ['#^/respaldos/restaurar$#'],
+            new QueueRequestHandler(
+                RestoreBackup::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::ManageBackups),
+                VerifyBackupCsrf::class,
+            ),
+        );
 
         $router->attach(
             ['GET'],

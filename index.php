@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Services\BackupStorage;
+use App\Services\DatabaseBackup;
 use GuzzleHttp\Psr7\HttpFactory;
 use GuzzleHttp\Psr7\ServerRequest;
 use Illuminate\Container\Container;
@@ -41,6 +43,14 @@ $viewFactory = require_once __DIR__ . '/config/view.php';
 $container->singleton(Auth::class, $authFactory);
 $container->bind(PHPMailer::class, $mailFactory);
 $container->singleton(Environment::class, $viewFactory);
+$container->singleton(
+    DatabaseBackup::class,
+    DatabaseBackup::fromEnvironment(...),
+);
+$container->singleton(
+    BackupStorage::class,
+    BackupStorage::fromEnvironment(...),
+);
 
 /** @var callable(ContainerInterface): RequestHandlerInterface */
 $requestHandlerFactory = require_once __DIR__ . '/bootstrap/app.php';

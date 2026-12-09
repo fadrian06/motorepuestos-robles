@@ -1,0 +1,126 @@
+{% extends "components/layout-guest.twig" %}
+
+{% block head %}
+  {{ parent() }}
+  <link rel="stylesheet" href="/resources/styles/dashboard.css">
+  <link rel="stylesheet" href="/resources/styles/backups.css">
+{% endblock %}
+
+{% block title %}Respaldos y Restauración{% endblock %}
+
+{% block content %}
+<body>
+  {{ include('components/sidebar-backdrop.twig') }}
+  {{ include('components/app-sidebar.twig', {active: '/respaldos'}) }}
+
+  <div class="app-main">
+    {{ include('components/app-topbar.twig', {
+      title: 'Respaldos y Restauración',
+      badge: 'Administración',
+    }) }}
+
+    <main class="backup-page">
+      {{ include('components/alert-error.twig') }}
+      {% if storageError %}
+        <div class="backup-message backup-message--error" role="alert">
+          {{ storageError }}
+        </div>
+      {% elseif created %}
+        <div class="backup-message backup-message--success" role="status">
+          Respaldo creado correctamente.
+        </div>
+      {% endif %}
+
+      <section class="backup-card">
+        <div class="backup-card__heading">
+          <span class="backup-card__icon" aria-hidden="true">↓</span>
+          <div>
+            <h2>Crear respaldo</h2>
+            <p>
+              Guarda una copia de la base de datos ({{ driver|upper }}) en el
+              servidor. Se conservan los 10 respaldos más recientes.
+            </p>
+          </div>
+        </div>
+        <form method="post" action="/respaldos/crear">
+          <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+          <button type="submit" class="backup-button" {{ storageError ? 'disabled' : '' }}>
+            Crear respaldo
+          </button>
+        </form>
+
+        <div class="backup-list">
+          <h3>Respaldos creados</h3>
+          {% if backups %}
+            <ul>
+              {% for backup in backups %}
+                <li class="backup-list__item">
+                  <div class="backup-list__details">
+                    <strong>{{ backup.created_at|date('d/m/Y H:i:s') }}</strong>
+                    <span>{{ (backup.size / 1024)|number_format(1, ',', '.') }} KB</span>
+                  </div>
+                  <div class="backup-list__actions">
+                    <a class="backup-link" href="/respaldos/{{ backup.name|url_encode }}/descargar">
+                      Descargar
+                    </a>
+                    <form
+                      method="post"
+                      action="/respaldos/{{ backup.name|url_encode }}/restaurar"
+                      onsubmit="return confirm('La restauración reemplazará los datos actuales. ¿Deseas continuar?')"
+                    >
+                      <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+                      <button type="submit" class="backup-link">
+                        Restaurar
+                      </button>
+                    </form>
+                  </div>
+                </li>
+              {% endfor %}
+            </ul>
+          {% elseif not storageError %}
+            <p class="backup-list__empty">Aún no hay respaldos guardados.</p>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="backup-card">
+        <div class="backup-card__heading">
+          <span class="backup-card__icon" aria-hidden="true">↻</span>
+          <div>
+            <h2>Restaurar respaldo</h2>
+            <p>
+              La restauración reemplaza todos los datos actuales. Solo se
+              aceptan respaldos compatibles con el esquema y el motor de base
+              de datos actuales.
+            </p>
+          </div>
+        </div>
+        <div class="backup-warning">
+          Esta acción no se puede deshacer. Descarga un respaldo reciente antes
+          de continuar.
+        </div>
+        <form
+          class="backup-form"
+          method="post"
+          action="/respaldos/restaurar"
+          enctype="multipart/form-data"
+          onsubmit="return confirm('La restauración reemplazará los datos actuales. ¿Deseas continuar?')"
+        >
+          <input type="hidden" name="csrf_token" value="{{ csrfToken }}">
+          <label for="backup">Archivo de respaldo JSON</label>
+          <input
+            id="backup"
+            type="file"
+            name="backup"
+            accept=".json,application/json"
+            required
+          >
+          <button type="submit" class="backup-button">
+            Restaurar base de datos
+          </button>
+        </form>
+      </section>
+    </main>
+  </div>
+</body>
+{% endblock %}

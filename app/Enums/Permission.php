@@ -30,6 +30,7 @@ enum Permission
     case VerifyPurchase;
     case ViewSales;
     case RegisterSale;
+    case ManageBackups;
 
     /** @return string[] */
     public static function names(): array
@@ -66,6 +67,7 @@ enum Permission
             Permission::VerifyPurchase => 'Verificar Compras',
             Permission::ViewSales => 'Ver Ventas',
             Permission::RegisterSale => 'Registrar Ventas',
+            Permission::ManageBackups => 'Gestionar Respaldos',
         };
     }
 
@@ -118,6 +120,8 @@ enum Permission
                 => 'Permite consultar el historial de ventas y comprobantes.',
             Permission::RegisterSale
                 => 'Permite registrar ventas y emitir sus comprobantes.',
+            Permission::ManageBackups
+                => 'Permite crear y restaurar respaldos de la base de datos.',
         };
     }
 
@@ -151,6 +155,7 @@ enum Permission
             Permission::VerifyPurchase,
                 => 'Compras',
             Permission::ViewSales, Permission::RegisterSale => 'Ventas',
+            Permission::ManageBackups => 'Sistema',
         };
     }
 }
