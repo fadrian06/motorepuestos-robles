@@ -22,6 +22,7 @@ use App\Http\Handlers\RegisterClient;
 use App\Http\Handlers\RegisterProduct;
 use App\Http\Handlers\RegisterPurchase;
 use App\Http\Handlers\RegisterSale;
+use App\Http\Handlers\RegisterSalePayment;
 use App\Http\Handlers\RegisterSeller;
 use App\Http\Handlers\RegisterSupplier;
 use App\Http\Handlers\ResetPassword;
@@ -454,6 +455,17 @@ return new readonly class implements RouterFactory {
                 Authenticate::class,
                 EnsureEmailIsVerified::class,
                 $authorize->withPermissions(Permission::ViewSales),
+            ),
+        );
+
+        $router->attach(
+            ['POST'],
+            ['#^/ventas/(?<id>\d+)/pagos$#'],
+            new QueueRequestHandler(
+                RegisterSalePayment::class,
+                Authenticate::class,
+                EnsureEmailIsVerified::class,
+                $authorize->withPermissions(Permission::RegisterSale),
             ),
         );
 

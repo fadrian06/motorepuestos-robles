@@ -2,13 +2,40 @@
 
 {% block head %}
   {{ parent() }}
+  <link rel="stylesheet" href="/resources/styles/register-sale.css">
   <link rel="stylesheet" href="/resources/styles/view-sale.css">
 {% endblock %}
 
 {% block title %}Comprobante de Venta {{ sale.code }}{% endblock %}
 
 {% block content %}
-<body>
+<body x-data="{
+  payments: [
+    { amount: '', currency: 'usd' }
+  ],
+  rateVES: {{ sale.usd_ves }},
+  rateCOP: {{ sale.usd_cop }},
+  addPayment() {
+    this.payments.push({ amount: '', currency: 'usd' });
+  },
+  removePayment(index) {
+    if (this.payments.length > 1) {
+      this.payments.splice(index, 1);
+    }
+  },
+  paymentUSD(payment) {
+    const amount = parseFloat(payment.amount) || 0;
+    if (payment.currency === 'ves') return this.rateVES > 0 ? amount / this.rateVES : 0;
+    if (payment.currency === 'cop') return this.rateCOP > 0 ? amount / this.rateCOP : 0;
+    return amount;
+  },
+  get totalNewPaymentsUSD() {
+    return this.payments.reduce((sum, payment) => sum + this.paymentUSD(payment), 0);
+  },
+  formatUSD(value) {
+    return '$' + (Number(value) || 0).toFixed(2);
+  }
+}">
   {{ include('components/sidebar-backdrop.twig') }}
   {{ include('components/app-sidebar.twig', {active: '/ventas'}) }}
 
@@ -21,6 +48,7 @@
 
     <!-- Contenido -->
     <main style="padding: 24px; flex: 1;">
+      {% set saldo = totalUSD - totalPaidUSD %}
       <!-- Breadcrumb y acciones superiores -->
       <div class="receipt-wrapper no-print" style="margin-bottom: 20px;">
         {{ include('components/breadcrumbs.twig', {links: [{href: '/ventas', label: 'Ventas'}], current: 'Comprobante #' ~ sale.code, margin: 8}, with_context = false) }}
@@ -29,13 +57,119 @@
           <a href="/ventas" class="btn-secondary" style="font-size: 13px;">
             &larr; Volver al Historial de Ventas
           </a>
-          <button type="button" class="btn-brand" onclick="window.print()">
-            <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            Imprimir Comprobante
-          </button>
+          <div style="display: flex; align-items: center; gap: 10px;">
+            {% if saldo > 0.01 %}
+              <a href="#registrar-pago" class="btn-brand" style="font-size: 13px;">
+                Registrar Abono / Pago
+              </a>
+            {% endif %}
+            <button type="button" class="btn-brand" onclick="window.print()">
+              <svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+              </svg>
+              Imprimir Comprobante
+            </button>
+          </div>
         </div>
+
+        {% if flash %}
+          {% if flash.success %}
+            <div style="margin-top: 12px; padding: 10px 12px; border-radius: 6px; background: rgba(34,197,94,.10); color: #16a34a; font-size: 13px; font-weight: 700;">
+              {{ flash.success }}
+            </div>
+          {% else %}
+            {{ include('components/alert-error.twig') }}
+          {% endif %}
+        {% endif %}
+
+        {% if saldo > 0.01 %}
+          <div id="registrar-pago" class="panel-card no-print" style="margin-top: 20px;">
+            <div class="panel-header">
+              <div style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                <span style="width: 4px; height: 18px; background-color: var(--brand-red); border-radius: 2px;"></span>
+                <span>Cobro y Pagos Recibidos</span>
+              </div>
+              <button type="button" class="btn-secondary" style="padding: 7px 12px; font-size: 12px;" @click="addPayment()">
+                <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+                Agregar Pago
+              </button>
+            </div>
+
+            <form method="post" action="/ventas/{{ sale.id }}/pagos" style="padding: 0 24px 24px;">
+              <p style="font-size: 13px; color: #71717a; margin: 16px 0 12px;">
+                Puedes registrar abonos o pagos inmediatos en dólares (USD), bolívares (VES) o pesos colombianos (COP).
+              </p>
+
+              <div style="overflow-x: auto;">
+                <table class="items-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 40%;">Monto Recibido</th>
+                      <th style="width: 35%;">Moneda</th>
+                      <th style="width: 15%; text-align: right;">Equiv. USD</th>
+                      <th style="width: 50px; text-align: center;"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <template x-for="(payment, paymentIndex) in payments" :key="paymentIndex">
+                      <tr>
+                        <td>
+                          <input
+                            type="number"
+                            name="payment_amount[]"
+                            x-model="payment.amount"
+                            class="item-input"
+                            min="0.01"
+                            step="0.01"
+                            placeholder="Monto pagado"
+                            required
+                          >
+                        </td>
+                        <td>
+                          <select name="payment_currency[]" x-model="payment.currency" class="item-input">
+                            <option value="usd">Dólares Estadounidenses (USD)</option>
+                            <option value="ves">Bolívares (VES)</option>
+                            <option value="cop">Pesos Colombianos (COP)</option>
+                          </select>
+                        </td>
+                        <td class="cell-middle" style="text-align: right; font-family: monospace; font-size: 13px; font-weight: 600;">
+                          <span x-text="formatUSD(paymentUSD(payment))"></span>
+                        </td>
+                        <td class="cell-middle" style="text-align: center;">
+                          <button
+                            type="button"
+                            class="btn-danger-outline"
+                            style="padding: 6px 8px;"
+                            @click="removePayment(paymentIndex)"
+                            title="Eliminar este pago"
+                          >
+                            <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                            </svg>
+                          </button>
+                        </td>
+                      </tr>
+                    </template>
+                  </tbody>
+                </table>
+              </div>
+
+              <div style="margin-top: 14px; display: flex; justify-content: flex-end;">
+                <div style="font-size: 13px; color: #71717a;">
+                  Nuevo Pago: <strong style="color: var(--brand-red);" x-text="formatUSD(totalNewPaymentsUSD)"></strong>
+                  &bull; Saldo restante:
+                  <strong x-text="formatUSD(Math.max(0, {{ saldo|number_format(2, '.', '') }} - totalNewPaymentsUSD))"></strong>
+                </div>
+              </div>
+
+              <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+                <button type="submit" class="btn-brand">Registrar Pago</button>
+              </div>
+            </form>
+          </div>
+        {% endif %}
       </div>
 
       <!-- Tarjeta del Comprobante -->
