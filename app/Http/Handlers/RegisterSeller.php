@@ -52,7 +52,7 @@ final readonly class RegisterSeller implements RequestHandlerInterface
             case 'POST':
                 /** @var false|array<string, string> */
                 $validated = $this->form->validate($requestBody, [
-                    'email' => 'string',
+                    'email' => 'email',
                     $passwordKey => 'string',
                 ]);
 
