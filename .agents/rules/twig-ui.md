@@ -36,7 +36,7 @@ Las vistas deben extender uno de los layouts base según el contexto de acceso:
 
 Toda vista del panel administrativo se compone de:
 1. **Sidebar Persistente (`.app-sidebar`):**
-   - Cabecera con avatar/banner de la empresa y estado "Sistema en línea".
+   - Cabecera con avatar/banner de la empresa y nombre adaptable en varias líneas.
    - Grupos de navegación:
      - **Principal:** Dashboard (`/`).
      - **Gestión de Negocio:** Clientes (`/clientes`), Proveedores (`/proveedores`), Vendedores (`/vendedores`), Tasas de Cambio (`/cotizaciones`).
