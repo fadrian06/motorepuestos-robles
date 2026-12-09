@@ -307,11 +307,11 @@
                         </td>
 
                         <!-- Subtotal Calculado -->
-                        <td style="text-align: right; font-weight: 700; font-family: monospace; font-size: 13px;" x-text="formatUSD((parseFloat(item.quantity) || 0) * (parseFloat(item.product_price) || 0))">
+                        <td class="cell-middle" style="text-align: right; font-weight: 700; font-family: monospace; font-size: 13px;" x-text="formatUSD((parseFloat(item.quantity) || 0) * (parseFloat(item.product_price) || 0))">
                         </td>
 
                         <!-- Quitar -->
-                        <td style="text-align: center;">
+                        <td class="cell-middle" style="text-align: center;">
                           <button
                             type="button"
                             class="btn-danger-outline"
@@ -412,10 +412,10 @@
                           <option value="cop">Pesos Colombianos (COP)</option>
                         </select>
                       </td>
-                      <td style="text-align: right; font-family: monospace; font-size: 13px; font-weight: 600;">
+                      <td class="cell-middle" style="text-align: right; font-family: monospace; font-size: 13px; font-weight: 600;">
                         <span x-text="pm.currency === 'usd' ? formatUSD(pm.amount) : (pm.currency === 'ves' && latestRate ? formatUSD(pm.amount / latestRate.usd_ves) : (pm.currency === 'cop' && latestRate ? formatUSD(pm.amount / latestRate.usd_cop) : '$0.00'))"></span>
                       </td>
-                      <td style="text-align: center;">
+                      <td class="cell-middle" style="text-align: center;">
                         <button
                           type="button"
                           class="btn-danger-outline"

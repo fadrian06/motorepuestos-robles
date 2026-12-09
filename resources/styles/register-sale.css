@@ -285,6 +285,10 @@ body.w3-dark-mode .items-table th {
   vertical-align: top;
 }
 
+.items-table td.cell-middle {
+  vertical-align: middle;
+}
+
 .item-input {
   width: 100%;
   background-color: var(--w3-surface-alt);
