@@ -92,14 +92,13 @@
               <!-- Categoría -->
               <div class="form-group">
                 <label for="product_category" class="form-label">
-                  Categoría <span style="color: var(--brand-red);">*</span>
+                  Categoría
                 </label>
                 <input
                   type="text"
                   id="product_category"
                   name="category"
                   class="form-input"
-                  required
                   list="product-categories"
                   placeholder="Ej: Filtros, Frenos, Suspensión, Motor..."
                 >
@@ -108,7 +107,7 @@
                   <option value="{{ category.category|e }}">
                   {% endfor %}
                 </datalist>
-                <div class="form-hint">Agrupación del producto dentro del catálogo.</div>
+                <div class="form-hint">Agrupación opcional del producto dentro del catálogo.</div>
               </div>
 
               <!-- Precio de venta (USD) -->
