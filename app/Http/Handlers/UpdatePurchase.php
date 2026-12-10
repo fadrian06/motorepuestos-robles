@@ -15,7 +15,10 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Twig\Environment;
 
-/** @mago-expect lint:cyclomatic-complexity */
+/**
+ * @mago-expect lint:cyclomatic-complexity
+ * @mago-expect lint:kan-defect
+ */
 final readonly class UpdatePurchase implements RequestHandlerInterface
 {
     public function __construct(
@@ -124,6 +127,8 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
         /** @var string[] */
         $productIds = (array) ($body['product_id'] ?? []);
         /** @var string[] */
+        $productNames = (array) ($body['product_name'] ?? []);
+        /** @var string[] */
         $quantities = (array) ($body['quantity'] ?? []);
         /** @var string[] */
         $costs = (array) ($body['cost'] ?? []);
@@ -138,7 +143,13 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
             return $this->redirect("/compras/{$purchaseId}");
         }
 
-        $items = $this->validateItems($productIds, $quantities, $costs, $prices);
+        $items = $this->validateItems(
+            $productIds,
+            $productNames,
+            $quantities,
+            $costs,
+            $prices,
+        );
 
         if ($items === null) {
             return $this->redirect("/compras/{$purchaseId}");
@@ -151,6 +162,7 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
      * Validates and returns the line-item array, or null on validation failure.
      *
      * @param  string[] $productIds
+     * @param  string[] $productNames
      * @param  string[] $quantities
      * @param  string[] $costs
      * @param  string[] $prices
@@ -158,6 +170,7 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
      */
     private function validateItems(
         array $productIds,
+        array $productNames,
         array $quantities,
         array $costs,
         array $prices,
@@ -167,11 +180,13 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
         foreach ($productIds as $i => $productId) {
             $lineValidated = $this->form->validate([
                 'product_id' => $productId,
+                'product_name' => $productNames[$i] ?? '',
                 'quantity' => $quantities[$i] ?? '',
                 'cost' => $costs[$i] ?? '',
                 'price' => $prices[$i] ?? '',
             ], [
                 'product_id' => 'string',
+                'product_name' => 'string',
                 'quantity' => 'string',
                 'cost' => 'string',
                 'price' => 'string',
@@ -236,6 +251,33 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
 
             // Re-insert line items
             foreach ($items as $item) {
+                if ($item['product_id'] === '') {
+                    $productName = trim($item['product_name']);
+
+                    if ($productName === '') {
+                        $pdo->rollBack();
+                        $this->flash->set([
+                            'items' => 'Cada ítem debe tener un producto válido.',
+                        ]);
+
+                        return $this->redirect("/compras/{$purchaseId}");
+                    }
+
+                    $db->insert('products')->params([
+                        'name' => $productName,
+                        'price' => $item['price'],
+                    ]);
+
+                    if (!$db->execute()) {
+                        $pdo->rollBack();
+                        $this->flash->set($db->errors());
+
+                        return $this->redirect("/compras/{$purchaseId}");
+                    }
+
+                    $item['product_id'] = (string) $pdo->lastInsertId();
+                }
+
                 $db->insert('purchases_items')->params([
                     'purchase_id' => $purchaseId,
                     'product_id' => $item['product_id'],

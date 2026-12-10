@@ -22,7 +22,7 @@
     {% endfor %}
   ],
   productFuse: null,
-  items: [{ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' }],
+  items: [{ product_id: '', product_name: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' }],
   init() {
     this.productFuse = new Fuse(this.productsList, {
       keys: [
@@ -34,7 +34,7 @@
     });
   },
   addItem() {
-    this.items.push({ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' });
+    this.items.push({ product_id: '', product_name: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' });
   },
   removeItem(index) {
     if (this.items.length > 1) {
@@ -52,12 +52,25 @@
   productLabel(product) {
     return product.name + ' — ' + product.category;
   },
-  onProductSearch(item) {
+  canCreateProduct(item) {
+    const name = item.product_search.trim().toLowerCase();
+
+    return name !== ''
+      && !this.productsList.some(product => product.name.toLowerCase() === name);
+  },
+  onProductSearch(item, event) {
     item.product_id = '';
+    item.product_name = event.target.value.trim();
     item.searchOpen = true;
+  },
+  prepareNewProduct(item) {
+    item.product_id = '';
+    item.product_name = item.product_search.trim();
+    item.searchOpen = false;
   },
   selectProduct(item, product) {
     item.product_id = product.id;
+    item.product_name = product.name;
     item.product_search = this.productLabel(product);
     item.price = product.price;
     item.searchOpen = false;
@@ -214,7 +227,7 @@
                       <input
                         type="search"
                         x-model.debounce.300ms="item.product_search"
-                        @input="onProductSearch(item)"
+                        @input="onProductSearch(item, $event)"
                         @focus="item.searchOpen = true"
                         class="item-input"
                         placeholder="Buscar por nombre o categoría…"
@@ -228,6 +241,11 @@
                         type="hidden"
                         :name="'product_id[]'"
                         :value="item.product_id"
+                      >
+                      <input
+                        type="hidden"
+                        :name="'product_name[]'"
+                        :value="item.product_name"
                       >
                       <div
                         x-show="item.searchOpen"
@@ -250,7 +268,15 @@
                           x-show="searchProducts(item).length === 0"
                           class="product-search-empty"
                         >
-                          No se encontraron productos.
+                          <span x-show="!canCreateProduct(item)">No se encontraron productos.</span>
+                          <button
+                            type="button"
+                            x-show="canCreateProduct(item)"
+                            class="product-search-result"
+                            @mousedown.prevent="prepareNewProduct(item)"
+                          >
+                            Registrar producto "<span x-text="item.product_search.trim()"></span>"
+                          </button>
                         </div>
                       </div>
                     </td>
