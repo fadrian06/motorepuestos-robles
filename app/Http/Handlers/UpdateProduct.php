@@ -107,10 +107,8 @@ final readonly class UpdateProduct implements RequestHandlerInterface
                 $caseOnlyNameChange =
                     isset($product['name'], $validated['name'])
                     && $product['name'] !== $validated['name']
-                    && strcasecmp(
-                        rtrim($product['name']),
-                        rtrim($validated['name']),
-                    ) === 0;
+                    && self::normalizeProductName($product['name'])
+                        === self::normalizeProductName($validated['name']);
                 /** @var \PDO|null $pdo */
                 $pdo = null;
 
@@ -187,5 +185,32 @@ final readonly class UpdateProduct implements RequestHandlerInterface
             default:
                 return $this->responseFactory->createResponse(405);
         }
+    }
+
+    private static function normalizeProductName(string $name): string
+    {
+        return strtr(mb_strtolower(rtrim($name), 'UTF-8'), [
+            'á' => 'a',
+            'à' => 'a',
+            'ä' => 'a',
+            'â' => 'a',
+            'é' => 'e',
+            'è' => 'e',
+            'ë' => 'e',
+            'ê' => 'e',
+            'í' => 'i',
+            'ì' => 'i',
+            'ï' => 'i',
+            'î' => 'i',
+            'ó' => 'o',
+            'ò' => 'o',
+            'ö' => 'o',
+            'ô' => 'o',
+            'ú' => 'u',
+            'ù' => 'u',
+            'ü' => 'u',
+            'û' => 'u',
+            'ñ' => 'n',
+        ]);
     }
 }
