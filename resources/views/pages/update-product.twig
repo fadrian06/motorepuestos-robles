@@ -102,8 +102,14 @@
                   value="{{ product['category'] }}"
                   class="form-input"
                   required
+                  list="product-categories"
                   placeholder="Ej: Filtros, Frenos, Suspensión, Motor..."
                 >
+                <datalist id="product-categories">
+                  {% for category in categories %}
+                  <option value="{{ category.category|e }}">
+                  {% endfor %}
+                </datalist>
                 <div class="form-hint">Agrupación del producto dentro del catálogo.</div>
               </div>
 

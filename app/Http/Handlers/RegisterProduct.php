@@ -37,9 +37,16 @@ final readonly class RegisterProduct implements RequestHandlerInterface
         switch ($request->getMethod()) {
             case 'GET':
                 $flash = $this->flash->display();
+                /** @var array[] $categoryRows */
+                $categoryRows = $db->query('
+                    SELECT DISTINCT category
+                    FROM products
+                    ORDER BY category
+                ')->all();
 
                 $html = $this->environment->render('pages/register-product.twig', [
                     'flash' => $flash,
+                    'categories' => $categoryRows,
                 ]);
 
                 $response = $this->responseFactory->createResponse();

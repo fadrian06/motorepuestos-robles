@@ -48,10 +48,17 @@ final readonly class UpdateProduct implements RequestHandlerInterface
         switch ($request->getMethod()) {
             case 'GET':
                 $flash = $this->flash->display();
+                /** @var array[] $categoryRows */
+                $categoryRows = $db->query('
+                    SELECT DISTINCT category
+                    FROM products
+                    ORDER BY category
+                ')->all();
 
                 $html = $this->environment->render('pages/update-product.twig', [
                     'product' => $product,
                     'flash' => $flash,
+                    'categories' => $categoryRows,
                 ]);
 
                 $response = $this->responseFactory->createResponse();
