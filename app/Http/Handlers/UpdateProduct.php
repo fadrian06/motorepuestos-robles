@@ -82,6 +82,22 @@ final readonly class UpdateProduct implements RequestHandlerInterface
                     )->withHeader('location', "/productos/{$productId}");
                 }
 
+                $price = $validated['price'] ?? '';
+
+                if (filter_var(
+                    $price,
+                    FILTER_VALIDATE_FLOAT,
+                    ['options' => ['min_range' => 0.000_000_000_1]],
+                ) === false) {
+                    $this->flash->set([
+                        'price' => 'El precio debe ser un número mayor que cero.',
+                    ]);
+
+                    return $this->responseFactory->createResponse(
+                        400,
+                    )->withHeader('location', "/productos/{$productId}");
+                }
+
                 $db
                     ->update('products')
                     ->params($validated)
