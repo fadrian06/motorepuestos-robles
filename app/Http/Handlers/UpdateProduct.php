@@ -9,6 +9,7 @@ use Leaf\Flash;
 use Leaf\Form;
 use NoDiscard;
 use Override;
+use PDOException;
 use Psr\Http\Message\ResponseFactoryInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -86,7 +87,70 @@ final readonly class UpdateProduct implements RequestHandlerInterface
                     ->params($validated)
                     ->where('id', $productId);
 
-                if (!$db->execute()) {
+                $caseOnlyNameChange =
+                    isset($product['name'], $validated['name'])
+                    && $product['name'] !== $validated['name']
+                    && strcasecmp($product['name'], $validated['name']) === 0;
+                /** @var \PDO|null $pdo */
+                $pdo = null;
+
+                try {
+                    if ($caseOnlyNameChange) {
+                        $pdo = $db->connection();
+                        $pdo->beginTransaction();
+
+                        $db
+                            ->update('products')
+                            ->params([
+                                'name' => "__actualizando_producto_{$productId}_"
+                                    . bin2hex(random_bytes(8)),
+                            ])
+                            ->where('id', $productId);
+
+                        if (!$db->execute()) {
+                            $pdo->rollBack();
+                            $this->flash->set($db->errors());
+
+                            return $this->responseFactory->createResponse()->withHeader(
+                                'location',
+                                "/productos/{$productId}",
+                            );
+                        }
+
+                        $db
+                            ->update('products')
+                            ->params($validated)
+                            ->where('id', $productId);
+                    }
+
+                    $updated = $db->execute();
+
+                    if ($pdo?->inTransaction()) {
+                        $pdo->commit();
+                    }
+                } catch (PDOException $exception) {
+                    if ($pdo?->inTransaction()) {
+                        $pdo->rollBack();
+                    }
+
+                    if (
+                        $exception->getCode() === '23000'
+                        && str_contains($exception->getMessage(), 'Duplicate entry')
+                    ) {
+                        $this->flash->set([
+                            'name' => 'Ya existe un producto con ese nombre.',
+                        ]);
+
+                        return $this->responseFactory->createResponse()->withHeader(
+                            'location',
+                            "/productos/{$productId}",
+                        );
+                    }
+
+                    throw $exception;
+                }
+
+                if (!$updated) {
                     $this->flash->set($db->errors());
 
                     return $this->responseFactory->createResponse()->withHeader(
