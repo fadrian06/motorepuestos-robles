@@ -247,7 +247,7 @@ body.w3-dark-mode {
 
 .product-search-results {
   position: absolute;
-  z-index: 15;
+  z-index: 30;
   width: 100%;
   max-height: 260px;
   overflow-y: auto;
@@ -348,6 +348,18 @@ body.w3-dark-mode .items-table th {
 
 .items-table td.cell-middle {
   vertical-align: middle;
+}
+
+.items-table-scroll {
+  overflow-x: auto;
+}
+
+.items-panel.search-open {
+  overflow: visible;
+}
+
+.items-panel.search-open .items-table-scroll {
+  overflow: visible;
 }
 
 .item-input {

@@ -318,6 +318,18 @@ body.w3-dark-mode {
   border-top: 1px solid var(--w3-border-light);
 }
 
+.items-table-scroll {
+  overflow-x: auto;
+}
+
+.items-panel.search-open {
+  overflow: visible;
+}
+
+.items-panel.search-open .items-table-scroll {
+  overflow: visible;
+}
+
 .item-input {
   width: 100%;
   background-color: var(--w3-surface-alt);
@@ -343,7 +355,7 @@ body.w3-dark-mode {
   position: absolute;
   top: 52px;
   left: 12px;
-  z-index: 15;
+  z-index: 30;
   width: calc(100% - 24px);
   max-height: 260px;
   overflow-y: auto;
