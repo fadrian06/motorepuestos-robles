@@ -51,8 +51,8 @@ final readonly class RegisterSupplier implements RequestHandlerInterface
                 $validated = $this->form->validate($requestBody, [
                     'name' => 'string',
                     'tax_id' => 'string',
-                    'address' => 'string',
-                    'phone' => 'string',
+                    'address' => 'optional|string',
+                    'phone' => 'optional|string',
                     'seller' => 'string',
                     'alias' => 'string',
                 ]);
@@ -66,6 +66,23 @@ final readonly class RegisterSupplier implements RequestHandlerInterface
                         '/proveedores/registrar',
                     );
                 }
+
+                $phone = trim($validated['phone'] ?? '');
+                if ($phone !== '' && !preg_match('/^\+\d+ \d+-\d+$/', $phone)) {
+                    $this->flash->set([
+                        'phone' => 'El teléfono debe tener el formato +58 412-1234567.',
+                    ]);
+                    $response = $this->responseFactory->createResponse();
+
+                    return $response->withHeader(
+                        'location',
+                        '/proveedores/registrar',
+                    );
+                }
+
+                $address = trim($validated['address'] ?? '');
+                $validated['address'] = $address === '' ? null : $address;
+                $validated['phone'] = $phone !== '' ? $phone : null;
 
                 $db
                     ->insert('suppliers')

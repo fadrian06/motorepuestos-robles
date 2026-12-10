@@ -63,8 +63,8 @@ final readonly class UpdateSupplier implements RequestHandlerInterface
                 $validated = $this->form->validate($requestBody, [
                     'name' => 'string',
                     'tax_id' => 'string',
-                    'address' => 'string',
-                    'phone' => 'string',
+                    'address' => 'optional|string',
+                    'phone' => 'optional|string',
                     'seller' => 'string',
                     'alias' => 'string',
                 ]);
@@ -90,6 +90,21 @@ final readonly class UpdateSupplier implements RequestHandlerInterface
                         "/proveedores/{$supplierId}",
                     );
                 }
+
+                $phone = trim($validated['phone'] ?? '');
+                if ($phone !== '' && !preg_match('/^\+\d+ \d+-\d+$/', $phone)) {
+                    $this->flash->set([
+                        'phone' => 'El teléfono debe tener el formato +58 412-1234567.',
+                    ]);
+
+                    return $this->responseFactory->createResponse(
+                        400,
+                    )->withHeader('location', "/proveedores/{$supplierId}");
+                }
+
+                $address = trim($validated['address'] ?? '');
+                $validated['address'] = $address === '' ? null : $address;
+                $validated['phone'] = $phone !== '' ? $phone : null;
 
                 return $this->responseFactory->createResponse()->withHeader(
                     'location',

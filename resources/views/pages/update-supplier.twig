@@ -50,7 +50,6 @@
 
             <form
               method="post"
-              novalidate
               @submit="submitting = true"
             >
               <div class="w3-row-padding" style="margin: 0 -8px;">
@@ -139,7 +138,7 @@
                 <div class="w3-col s12" style="padding: 0 8px;">
                   <div class="form-group">
                     <label for="supplier_phone" class="form-label">
-                      Teléfono de Contacto <span style="color: var(--brand-red);">*</span>
+                      Teléfono de Contacto
                     </label>
                     <input
                       type="tel"
@@ -147,8 +146,8 @@
                       name="phone"
                       value="{{ supplier['phone'] }}"
                       class="form-input"
-                      required
-                      placeholder="Ej: +58 412 1234567"
+                      pattern="\+[0-9]+ [0-9]+-[0-9]+"
+                      placeholder="Ej: +58 412-1234567"
                     >
                     <div class="form-hint">Teléfono para cotizaciones y seguimiento de despacho.</div>
                   </div>
@@ -160,14 +159,13 @@
                 <div class="w3-col s12" style="padding: 0 8px;">
                   <div class="form-group">
                     <label for="supplier_address" class="form-label">
-                      Dirección o Sede Comercial <span style="color: var(--brand-red);">*</span>
+                      Dirección o Sede Comercial
                     </label>
                     <textarea
                       id="supplier_address"
                       name="address"
                       class="form-input"
                       rows="3"
-                      required
                       placeholder="Ubicación física o galpón de despacho"
                       style="resize: vertical;"
                     >{{ supplier['address'] }}</textarea>

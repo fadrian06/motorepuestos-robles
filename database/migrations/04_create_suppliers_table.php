@@ -25,8 +25,8 @@ return new readonly class implements Migration {
         $db->createTableIfNotExists('suppliers', [
             'name' => 'TEXT NOT NULL UNIQUE CHECK (LENGTH(name) > 0)',
             'tax_id' => 'TEXT NOT NULL UNIQUE CHECK (LENGTH(tax_id) > 0)',
-            'address' => 'TEXT NOT NULL CHECK (LENGTH(address) > 0)',
-            'phone' => 'TEXT NOT NULL UNIQUE CHECK (phone LIKE "+% %-%")',
+            'address' => 'TEXT NULL',
+            'phone' => 'TEXT UNIQUE CHECK (phone IS NULL OR phone LIKE "+% %-%")',
             'seller' => 'TEXT NOT NULL CHECK (LENGTH(seller) > 0)',
             'alias' => 'TEXT NOT NULL UNIQUE CHECK (LENGTH(alias) > 0)',
         ] + $keys);
