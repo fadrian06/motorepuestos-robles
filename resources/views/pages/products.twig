@@ -190,7 +190,9 @@
 
                     <!-- Categoría -->
                     <td>
-                      <span class="badge-pill badge-blue" x-text="product.category"></span>
+                      <template x-if="product.category">
+                        <span class="badge-pill badge-blue" x-text="product.category"></span>
+                      </template>
                     </td>
 
                     <!-- Disponibilidad -->
