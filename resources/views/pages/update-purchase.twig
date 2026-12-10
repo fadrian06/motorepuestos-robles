@@ -18,7 +18,7 @@
   ],
   productsList: [
     {% for p in products %}
-    { id: {{ p.id }}, name: '{{ p.name|e('js') }}', category: '{{ p.category|e('js') }}' }{% if not loop.last %},{% endif %}
+    { id: {{ p.id }}, name: '{{ p.name|e('js') }}', category: '{{ p.category|e('js') }}', price: '{{ p.price }}' }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
   items: [
@@ -29,11 +29,12 @@
         product_search: '',
         searchOpen: false,
         quantity: '{{ item.quantity }}',
-        cost: '{{ item.cost }}'
+        cost: '{{ item.cost }}',
+        price: '{{ item.price }}'
       }{% if not loop.last %},{% endif %}
       {% endfor %}
     {% else %}
-      { product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '' }
+      { product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' }
     {% endif %}
   ],
   productFuse: null,
@@ -55,7 +56,7 @@
     });
   },
   addItem() {
-    this.items.push({ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '' });
+    this.items.push({ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' });
   },
   removeItem(index) {
     if (this.items.length > 1) {
@@ -80,6 +81,7 @@
   selectProduct(item, product) {
     item.product_id = product.id;
     item.product_search = this.productLabel(product);
+    item.price = product.price;
     item.searchOpen = false;
   },
 }">
@@ -218,10 +220,11 @@
               <table class="items-table">
                 <thead>
                   <tr>
-                    <th style="width: 40%;">Producto</th>
-                    <th style="width: 22%;">Cantidad</th>
-                    <th style="width: 22%;">Costo unitario (USD)</th>
-                    <th style="width: 16%; text-align: center;">Acción</th>
+                    <th style="width: 32%;">Producto</th>
+                    <th style="width: 16%;">Cantidad</th>
+                    <th style="width: 20%;">Costo unitario (USD)</th>
+                    <th style="width: 20%;">Precio de venta (USD)</th>
+                    <th style="width: 12%; text-align: center;">Acción</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -296,6 +299,20 @@
                           type="number"
                           :name="'cost[]'"
                           x-model="item.cost"
+                          class="item-input"
+                          min="0.01"
+                          step="0.01"
+                          placeholder="0.00"
+                          required
+                        >
+                      </td>
+
+                      <!-- Precio de venta -->
+                      <td>
+                        <input
+                          type="number"
+                          :name="'price[]'"
+                          x-model="item.price"
                           class="item-input"
                           min="0.01"
                           step="0.01"

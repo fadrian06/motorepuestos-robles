@@ -67,7 +67,7 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
                 }, $product);
             },
             $db->query('
-            SELECT id, name, category
+            SELECT id, name, category, price
             FROM products
             ORDER BY name ASC
         ')->all(),
@@ -107,6 +107,8 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
         $quantities = (array) ($body['quantity'] ?? []);
         /** @var string[] */
         $costs = (array) ($body['cost'] ?? []);
+        /** @var string[] */
+        $prices = (array) ($body['price'] ?? []);
 
         if (count($productIds) === 0) {
             $this->flash->set([
@@ -116,7 +118,7 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
             return $this->redirect('/compras/registrar');
         }
 
-        $items = $this->validateItems($productIds, $quantities, $costs);
+        $items = $this->validateItems($productIds, $quantities, $costs, $prices);
 
         if ($items === null) {
             return $this->redirect('/compras/registrar');
@@ -131,12 +133,14 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
      * @param  string[] $productIds
      * @param  string[] $quantities
      * @param  string[] $costs
+     * @param  string[] $prices
      * @return array[]|null
      */
     private function validateItems(
         array $productIds,
         array $quantities,
         array $costs,
+        array $prices,
     ): ?array {
         $items = [];
 
@@ -145,10 +149,12 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
                 'product_id' => $productId,
                 'quantity' => $quantities[$i] ?? '',
                 'cost' => $costs[$i] ?? '',
+                'price' => $prices[$i] ?? '',
             ], [
                 'product_id' => 'string',
                 'quantity' => 'string',
                 'cost' => 'string',
+                'price' => 'string',
             ]);
 
             if (!$lineValidated) {
@@ -207,6 +213,17 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
                     'quantity' => $item['quantity'],
                     'cost' => $item['cost'],
                 ]);
+
+                if (!$db->execute()) {
+                    $pdo->rollBack();
+                    $this->flash->set($db->errors());
+
+                    return $this->redirect('/compras/registrar');
+                }
+
+                $db->update('products')
+                    ->params(['price' => $item['price']])
+                    ->where('id', $item['product_id']);
 
                 if (!$db->execute()) {
                     $pdo->rollBack();

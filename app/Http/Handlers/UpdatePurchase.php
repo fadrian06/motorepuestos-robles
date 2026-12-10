@@ -71,14 +71,15 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
 
         /** @var array[] */
         $products = $db->query('
-            SELECT id, name, category
+            SELECT id, name, category, price
             FROM products
             ORDER BY name ASC
         ')->all();
 
         /** @var array[] */
         $items = $db->query('
-            SELECT id, product_id, quantity, cost
+            SELECT id, product_id, quantity, cost,
+                (SELECT price FROM products WHERE products.id = purchases_items.product_id) AS price
             FROM purchases_items
             WHERE purchase_id = '
         . (int) $purchase['id']
@@ -126,6 +127,8 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
         $quantities = (array) ($body['quantity'] ?? []);
         /** @var string[] */
         $costs = (array) ($body['cost'] ?? []);
+        /** @var string[] */
+        $prices = (array) ($body['price'] ?? []);
 
         if (count($productIds) === 0) {
             $this->flash->set([
@@ -135,7 +138,7 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
             return $this->redirect("/compras/{$purchaseId}");
         }
 
-        $items = $this->validateItems($productIds, $quantities, $costs);
+        $items = $this->validateItems($productIds, $quantities, $costs, $prices);
 
         if ($items === null) {
             return $this->redirect("/compras/{$purchaseId}");
@@ -150,12 +153,14 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
      * @param  string[] $productIds
      * @param  string[] $quantities
      * @param  string[] $costs
+     * @param  string[] $prices
      * @return array[]|null
      */
     private function validateItems(
         array $productIds,
         array $quantities,
         array $costs,
+        array $prices,
     ): ?array {
         $items = [];
 
@@ -164,10 +169,12 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
                 'product_id' => $productId,
                 'quantity' => $quantities[$i] ?? '',
                 'cost' => $costs[$i] ?? '',
+                'price' => $prices[$i] ?? '',
             ], [
                 'product_id' => 'string',
                 'quantity' => 'string',
                 'cost' => 'string',
+                'price' => 'string',
             ]);
 
             if (!$lineValidated) {
@@ -235,6 +242,17 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
                     'quantity' => $item['quantity'],
                     'cost' => $item['cost'],
                 ]);
+
+                if (!$db->execute()) {
+                    $pdo->rollBack();
+                    $this->flash->set($db->errors());
+
+                    return $this->redirect("/compras/{$purchaseId}");
+                }
+
+                $db->update('products')
+                    ->params(['price' => $item['price']])
+                    ->where('id', $item['product_id']);
 
                 if (!$db->execute()) {
                     $pdo->rollBack();
