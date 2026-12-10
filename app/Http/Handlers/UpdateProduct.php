@@ -107,7 +107,10 @@ final readonly class UpdateProduct implements RequestHandlerInterface
                 $caseOnlyNameChange =
                     isset($product['name'], $validated['name'])
                     && $product['name'] !== $validated['name']
-                    && strcasecmp($product['name'], $validated['name']) === 0;
+                    && strcasecmp(
+                        rtrim($product['name']),
+                        rtrim($validated['name']),
+                    ) === 0;
                 /** @var \PDO|null $pdo */
                 $pdo = null;
 
