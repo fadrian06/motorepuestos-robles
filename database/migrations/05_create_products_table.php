@@ -26,6 +26,7 @@ return new readonly class implements Migration {
             'name' => 'TEXT NOT NULL UNIQUE CHECK (LENGTH(name) > 0)',
             'category' => 'TEXT CHECK (category IS NULL OR LENGTH(category) > 0)',
             'price' => 'REAL NOT NULL CHECK (price > 0)',
+            'initial_stock' => 'REAL NOT NULL DEFAULT 0 CHECK (initial_stock >= 0)',
         ] + $keys);
 
         $db->execute();
