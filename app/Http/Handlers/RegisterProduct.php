@@ -57,7 +57,7 @@ final readonly class RegisterProduct implements RequestHandlerInterface
             case 'POST':
                 $validated = $this->form->validate($requestBody, [
                     'name' => 'string',
-                    'category' => 'string',
+                    'category' => 'optional|string',
                     'price' => 'string',
                 ]);
 
@@ -70,6 +70,7 @@ final readonly class RegisterProduct implements RequestHandlerInterface
                     );
                 }
 
+                $validated['category'] = trim((string) ($validated['category'] ?? '')) ?: null;
                 $price = $validated['price'] ?? '';
 
                 if (filter_var(

@@ -24,7 +24,7 @@ return new readonly class implements Migration {
 
         $db->createTableIfNotExists('products', [
             'name' => 'TEXT NOT NULL UNIQUE CHECK (LENGTH(name) > 0)',
-            'category' => 'TEXT NOT NULL CHECK (LENGTH(category) > 0)',
+            'category' => 'TEXT CHECK (category IS NULL OR LENGTH(category) > 0)',
             'price' => 'REAL NOT NULL CHECK (price > 0)',
         ] + $keys);
 

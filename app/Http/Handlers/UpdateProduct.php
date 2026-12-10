@@ -70,7 +70,7 @@ final readonly class UpdateProduct implements RequestHandlerInterface
             case 'POST':
                 $validated = $this->form->validate($requestBody, [
                     'name' => 'string',
-                    'category' => 'string',
+                    'category' => 'optional|string',
                     'price' => 'string',
                 ]);
 
@@ -82,6 +82,7 @@ final readonly class UpdateProduct implements RequestHandlerInterface
                     )->withHeader('location', "/productos/{$productId}");
                 }
 
+                $validated['category'] = trim((string) ($validated['category'] ?? '')) ?: null;
                 $price = $validated['price'] ?? '';
 
                 if (filter_var(
