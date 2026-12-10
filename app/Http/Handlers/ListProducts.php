@@ -58,6 +58,7 @@ final readonly class ListProducts implements RequestHandlerInterface
                 WHERE pu.verified_at IS NOT NULL
                 GROUP BY pi.product_id
             ) stock ON p.id = stock.product_id
+            ORDER BY p.name
         ')->all();
 
         /** @var array[] */
