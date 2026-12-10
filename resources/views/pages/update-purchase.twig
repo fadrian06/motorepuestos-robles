@@ -89,7 +89,7 @@
 
             <div class="w3-row-padding" style="margin: 0 -8px;">
               <!-- Proveedor -->
-              <div class="w3-col l6 m12" style="padding: 0 8px;">
+              <div class="w3-col l4 m12" style="padding: 0 8px;">
                 <div class="form-group">
                   <label for="supplier_id" class="form-label">
                     Proveedor <span style="color: var(--brand-red);">*</span>
@@ -111,7 +111,7 @@
               </div>
 
               <!-- Código -->
-              <div class="w3-col l6 m12" style="padding: 0 8px;">
+              <div class="w3-col l4 m12" style="padding: 0 8px;">
                 <div class="form-group">
                   <label for="supplier_invoice_code" class="form-label">
                     Código <span style="color: var(--brand-red);">*</span>
@@ -126,6 +126,24 @@
                     placeholder="Ej: FAC-2026-00142"
                   >
                   <div class="form-hint">Número o código único emitido por el proveedor.</div>
+                </div>
+              </div>
+
+              <!-- Fecha de la compra -->
+              <div class="w3-col l4 m12" style="padding: 0 8px;">
+                <div class="form-group">
+                  <label for="created_at" class="form-label">
+                    Fecha de la compra <span style="color: var(--brand-red);">*</span>
+                  </label>
+                  <input
+                    type="datetime-local"
+                    id="created_at"
+                    name="created_at"
+                    class="form-input"
+                    required
+                    value="{{ purchase.created_at|replace({' ': 'T'})|slice(0, 16) }}"
+                  >
+                  <div class="form-hint">Fecha y hora indicadas en la factura del proveedor.</div>
                 </div>
               </div>
             </div>
