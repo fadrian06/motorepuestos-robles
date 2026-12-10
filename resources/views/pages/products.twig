@@ -3,6 +3,7 @@
 {% block head %}
   {{ parent() }}
   <link rel="stylesheet" href="/resources/styles/products.css">
+  <script src="/resources/scripts/fusejs/fuse.min.js"></script>
 {% endblock %}
 
 {% block title %}Productos{% endblock %}
@@ -23,13 +24,20 @@
     }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
+  productFuse: null,
+  init() {
+    this.productFuse = new Fuse(this.productsList, {
+      keys: [
+        { name: 'name', weight: 0.7 },
+        { name: 'category', weight: 0.3 }
+      ],
+      threshold: 0.35,
+      ignoreLocation: true
+    });
+  },
   get filteredProducts() {
-    if (!this.search.trim()) return this.productsList;
-    const q = this.search.toLowerCase().trim();
-    return this.productsList.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q)
-    );
+    if (!this.search.trim() || !this.productFuse) return this.productsList;
+    return this.productFuse.search(this.search.trim()).map(result => result.item);
   },
   formatPrice(value) {
     return '$\u00a0' + parseFloat(value).toFixed(2);

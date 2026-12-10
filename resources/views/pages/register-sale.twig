@@ -3,6 +3,7 @@
 {% block head %}
   {{ parent() }}
   <link rel="stylesheet" href="/resources/styles/register-sale.css">
+  <script src="/resources/scripts/fusejs/fuse.min.js"></script>
 {% endblock %}
 
 {% block title %}Registrar Venta{% endblock %}
@@ -31,14 +32,15 @@
     }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
+  productFuse: null,
   items: [
-    { purchase_item_id: '', quantity: '1', product_price: '' }
+    { purchase_item_id: '', product_search: '', searchOpen: false, quantity: '1', product_price: '' }
   ],
   payments: [
     { amount: '', currency: 'usd' }
   ],
   addItem() {
-    this.items.push({ purchase_item_id: '', quantity: '1', product_price: '' });
+    this.items.push({ purchase_item_id: '', product_search: '', searchOpen: false, quantity: '1', product_price: '' });
   },
   removeItem(index) {
     if (this.items.length > 1) {
@@ -56,6 +58,40 @@
     if (b && (!item.product_price || item.product_price === '')) {
       item.product_price = b.default_price;
     }
+  },
+  init() {
+    this.productFuse = new Fuse(this.batchesList, {
+      keys: [
+        { name: 'product_name', weight: 0.6 },
+        { name: 'product_category', weight: 0.2 },
+        { name: 'supplier_alias', weight: 0.1 },
+        { name: 'supplier_invoice_code', weight: 0.1 }
+      ],
+      threshold: 0.35,
+      ignoreLocation: true
+    });
+  },
+  searchBatches(item) {
+    if (!this.productFuse || !item.product_search.trim()) {
+      return this.batchesList.slice(0, 20);
+    }
+
+    return this.productFuse.search(item.product_search.trim(), { limit: 20 })
+      .map(result => result.item);
+  },
+  batchLabel(batch) {
+    return batch.product_name + ' [Disp: ' + batch.available_quantity + '] (Lote: ' + batch.supplier_alias + ' ' + batch.supplier_invoice_code + ')';
+  },
+  onProductSearch(item) {
+    item.purchase_item_id = '';
+    item.product_price = '';
+    item.searchOpen = true;
+  },
+  selectBatch(item, batch) {
+    item.purchase_item_id = batch.purchase_item_id;
+    item.product_search = this.batchLabel(batch);
+    item.searchOpen = false;
+    this.onBatchChange(item);
   },
   getBatch(id) {
     return this.batchesList.find(x => x.purchase_item_id == id) || null;
@@ -252,22 +288,50 @@
                     <template x-for="(item, index) in items" :key="index">
                       <tr>
                         <!-- Lote / Producto -->
-                        <td>
-                          <select
-                            :name="'purchase_item_id[]'"
-                            x-model="item.purchase_item_id"
-                            @change="onBatchChange(item)"
+                        <td class="product-search-cell">
+                          <input
+                            type="search"
+                            x-model="item.product_search"
+                            @input="onProductSearch(item)"
+                            @focus="item.searchOpen = true"
                             class="item-input"
+                            placeholder="Buscar por producto, categoría o lote…"
+                            autocomplete="off"
                             required
+                            :aria-expanded="item.searchOpen"
+                            :aria-controls="'product-results-' + index"
+                            aria-label="Buscar repuesto por producto o lote"
                           >
-                            <option value="" disabled selected>Seleccionar repuesto por lote…</option>
-                            <template x-for="b in batchesList" :key="b.purchase_item_id">
-                              <option
-                                :value="b.purchase_item_id"
-                                x-text="b.product_name + ' [Disp: ' + b.available_quantity + '] (Lote: ' + b.supplier_alias + ' ' + b.supplier_invoice_code + ')'"
-                              ></option>
+                          <input
+                            type="hidden"
+                            :name="'purchase_item_id[]'"
+                            :value="item.purchase_item_id"
+                          >
+                          <div
+                            x-show="item.searchOpen"
+                            @click.outside="item.searchOpen = false"
+                            :id="'product-results-' + index"
+                            class="product-search-results"
+                            role="listbox"
+                          >
+                            <template x-for="batch in searchBatches(item)" :key="batch.purchase_item_id">
+                              <button
+                                type="button"
+                                class="product-search-result"
+                                @mousedown.prevent="selectBatch(item, batch)"
+                                role="option"
+                              >
+                                <span class="product-search-result-name" x-text="batch.product_name"></span>
+                                <span class="product-search-result-meta" x-text="batch.product_category + ' · Disp: ' + batch.available_quantity + ' · Lote: ' + batch.supplier_alias + ' ' + batch.supplier_invoice_code"></span>
+                              </button>
                             </template>
-                          </select>
+                            <div
+                              x-show="searchBatches(item).length === 0"
+                              class="product-search-empty"
+                            >
+                              No se encontraron repuestos.
+                            </div>
+                          </div>
                           <template x-if="getBatch(item.purchase_item_id)">
                             <div style="font-size: 11px; color: #71717a; margin-top: 4px;">
                               Categoría: <span x-text="getBatch(item.purchase_item_id).product_category"></span> |

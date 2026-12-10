@@ -3,6 +3,7 @@
 {% block head %}
   {{ parent() }}
   <link rel="stylesheet" href="/resources/styles/register-purchase.css">
+  <script src="/resources/scripts/fusejs/fuse.min.js"></script>
 {% endblock %}
 
 {% block title %}Registrar Compra{% endblock %}
@@ -20,14 +21,45 @@
     { id: {{ p.id }}, name: '{{ p.name|e('js') }}', category: '{{ p.category|e('js') }}' }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
-  items: [{ product_id: '', quantity: '', cost: '' }],
+  productFuse: null,
+  items: [{ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '' }],
+  init() {
+    this.productFuse = new Fuse(this.productsList, {
+      keys: [
+        { name: 'name', weight: 0.7 },
+        { name: 'category', weight: 0.3 }
+      ],
+      threshold: 0.35,
+      ignoreLocation: true
+    });
+  },
   addItem() {
-    this.items.push({ product_id: '', quantity: '', cost: '' });
+    this.items.push({ product_id: '', product_search: '', searchOpen: false, quantity: '', cost: '' });
   },
   removeItem(index) {
     if (this.items.length > 1) {
       this.items.splice(index, 1);
     }
+  },
+  searchProducts(item) {
+    if (!this.productFuse || !item.product_search.trim()) {
+      return this.productsList.slice(0, 20);
+    }
+
+    return this.productFuse.search(item.product_search.trim(), { limit: 20 })
+      .map(result => result.item);
+  },
+  productLabel(product) {
+    return product.name + ' — ' + product.category;
+  },
+  onProductSearch(item) {
+    item.product_id = '';
+    item.searchOpen = true;
+  },
+  selectProduct(item, product) {
+    item.product_id = product.id;
+    item.product_search = this.productLabel(product);
+    item.searchOpen = false;
   },
 }">
   {{ include('components/sidebar-backdrop.twig') }}
@@ -170,19 +202,51 @@
                   <template x-for="(item, index) in items" :key="index">
                     <tr>
                       <!-- Producto -->
-                      <td>
-                        <select
-                          :name="'product_id[]'"
-                          x-model="item.product_id"
-                          class="item-input"
-                          required
+                    <td class="product-search-cell">
+                      <input
+                        type="search"
+                        x-model="item.product_search"
+                        @input="onProductSearch(item)"
+                        @focus="item.searchOpen = true"
+                        class="item-input"
+                        placeholder="Buscar por nombre o categoría…"
+                        autocomplete="off"
+                        required
+                        :aria-expanded="item.searchOpen"
+                        :aria-controls="'purchase-product-results-' + index"
+                        aria-label="Buscar producto"
+                      >
+                      <input
+                        type="hidden"
+                        :name="'product_id[]'"
+                        :value="item.product_id"
+                      >
+                      <div
+                        x-show="item.searchOpen"
+                        @click.outside="item.searchOpen = false"
+                        :id="'purchase-product-results-' + index"
+                        class="product-search-results"
+                        role="listbox"
+                      >
+                        <template x-for="product in searchProducts(item)" :key="product.id">
+                          <button
+                            type="button"
+                            class="product-search-result"
+                            @mousedown.prevent="selectProduct(item, product)"
+                            role="option"
+                          >
+                            <span class="product-search-result-name" x-text="product.name"></span>
+                            <span class="product-search-result-meta" x-text="product.category"></span>
+                          </button>
+                        </template>
+                        <div
+                          x-show="searchProducts(item).length === 0"
+                          class="product-search-empty"
                         >
-                          <option value="" disabled>Seleccionar…</option>
-                          <template x-for="p in productsList" :key="p.id">
-                            <option :value="p.id" x-text="p.name + ' — ' + p.category"></option>
-                          </template>
-                        </select>
-                      </td>
+                          No se encontraron productos.
+                        </div>
+                      </div>
+                    </td>
 
                       <!-- Cantidad -->
                       <td>
