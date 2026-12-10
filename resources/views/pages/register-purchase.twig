@@ -205,7 +205,7 @@
                     <td class="product-search-cell">
                       <input
                         type="search"
-                        x-model="item.product_search"
+                        x-model.debounce.300ms="item.product_search"
                         @input="onProductSearch(item)"
                         @focus="item.searchOpen = true"
                         class="item-input"

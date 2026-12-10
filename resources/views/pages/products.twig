@@ -133,7 +133,7 @@
             <input
               type="text"
               placeholder="Buscar por nombre o categoría..."
-              x-model="search"
+              x-model.debounce.300ms="search"
               aria-label="Buscar producto"
             >
           </div>
