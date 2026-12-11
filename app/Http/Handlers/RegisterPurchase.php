@@ -162,7 +162,7 @@ final readonly class RegisterPurchase implements RequestHandlerInterface
                 'cost' => $costs[$i] ?? '',
                 'price' => $prices[$i] ?? '',
             ], [
-                'product_id' => 'string',
+                'product_id' => 'optional|string',
                 'product_name' => 'string',
                 'quantity' => 'string',
                 'cost' => 'string',
