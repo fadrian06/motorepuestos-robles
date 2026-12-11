@@ -116,6 +116,7 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
         $validated = $this->form->validate($body, [
             'supplier_id' => 'string',
             'supplier_invoice_code' => 'string',
+            'created_at' => 'string',
         ]);
 
         if (!$validated) {
@@ -123,6 +124,22 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
 
             return $this->redirect("/compras/{$purchaseId}");
         }
+
+        $createdAt = $validated['created_at'];
+        $format = strlen($createdAt) === 16 ? 'Y-m-d\TH:i' : 'Y-m-d\TH:i:s';
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/D', $createdAt) === 1
+            ? \DateTimeImmutable::createFromFormat('!' . $format, $createdAt)
+            : false;
+
+        if ($date === false || $date->format($format) !== $createdAt) {
+            $this->flash->set([
+                'created_at' => 'Introduce una fecha y hora de compra válidas.',
+            ]);
+
+            return $this->redirect("/compras/{$purchaseId}");
+        }
+
+        $validated['created_at'] = $date->format('Y-m-d H:i:s');
 
         /** @var string[] */
         $productIds = (array) ($body['product_id'] ?? []);
@@ -229,6 +246,7 @@ final readonly class UpdatePurchase implements RequestHandlerInterface
                 ->params([
                     'supplier_id' => $header['supplier_id'],
                     'supplier_invoice_code' => $header['supplier_invoice_code'],
+                    'created_at' => $header['created_at'],
                 ])
                 ->where('id', $purchaseId);
 

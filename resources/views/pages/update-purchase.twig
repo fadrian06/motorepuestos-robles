@@ -114,7 +114,8 @@
                     name="created_at"
                     class="form-input"
                     required
-                    value="{{ purchase.created_at|replace({' ': 'T'})|slice(0, 16) }}"
+                    step="1"
+                    value="{{ purchase.created_at|replace({' ': 'T'}) }}"
                   >
                   <div class="form-hint">Fecha y hora indicadas en la factura del proveedor.</div>
                 </div>
