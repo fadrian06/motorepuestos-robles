@@ -13,12 +13,12 @@
   submitting: false,
   suppliersList: [
     {% for s in suppliers %}
-    { id: {{ s.id }}, name: '{{ s.name|e('js') }}', alias: '{{ s.alias|e('js') }}' }{% if not loop.last %},{% endif %}
+    { id: {{ s.id }}, name: {{ s.name|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, alias: {{ s.alias|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }} }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
   productsList: [
     {% for p in products %}
-    { id: {{ p.id }}, name: '{{ p.name|e('js') }}', category: '{{ p.category|e('js') }}', price: '{{ p.price }}' }{% if not loop.last %},{% endif %}
+    { id: {{ p.id }}, name: {{ p.name|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, category: {{ p.category|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, price: '{{ p.price }}' }{% if not loop.last %},{% endif %}
     {% endfor %}
   ],
   items: [
