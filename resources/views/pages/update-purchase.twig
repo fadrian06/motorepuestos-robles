@@ -4,102 +4,18 @@
   {{ parent() }}
   <link rel="stylesheet" href="/resources/styles/update-purchase.css">
   <script src="/resources/scripts/fusejs/fuse.min.js"></script>
+  <script src="/resources/scripts/purchase-form.js"></script>
 {% endblock %}
 
 {% block title %}Modifcar Compra #{{ purchase.id }}{% endblock %}
 
 {% block content %}
-<body x-data="{
-  submitting: false,
-  suppliersList: [
-    {% for s in suppliers %}
-    { id: {{ s.id }}, name: {{ s.name|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, alias: {{ s.alias|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }} }{% if not loop.last %},{% endif %}
-    {% endfor %}
-  ],
-  productsList: [
-    {% for p in products %}
-    { id: {{ p.id }}, name: {{ p.name|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, category: {{ p.category|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}, price: '{{ p.price }}' }{% if not loop.last %},{% endif %}
-    {% endfor %}
-  ],
-  items: [
-    {% if items is not empty %}
-      {% for item in items %}
-      {
-        product_id: '{{ item.product_id }}',
-        product_name: '',
-        product_search: '',
-        searchOpen: false,
-        quantity: '{{ item.quantity }}',
-        cost: '{{ item.cost }}',
-        price: '{{ item.price }}'
-      }{% if not loop.last %},{% endif %}
-      {% endfor %}
-    {% else %}
-      { product_id: '', product_name: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' }
-    {% endif %}
-  ],
-  productFuse: null,
-  init() {
-    this.productFuse = new Fuse(this.productsList, {
-      keys: [
-        { name: 'name', weight: 0.7 },
-        { name: 'category', weight: 0.3 }
-      ],
-      threshold: 0.35,
-      ignoreLocation: true
-    });
-
-    this.items.forEach(item => {
-      const product = this.productsList.find(p => p.id == item.product_id);
-      if (product) {
-        item.product_name = product.name;
-        item.product_search = this.productLabel(product);
-      }
-    });
-  },
-  addItem() {
-    this.items.push({ product_id: '', product_name: '', product_search: '', searchOpen: false, quantity: '', cost: '', price: '' });
-  },
-  removeItem(index) {
-    if (this.items.length > 1) {
-      this.items.splice(index, 1);
-    }
-  },
-  searchProducts(item) {
-    if (!this.productFuse || !item.product_search.trim()) {
-      return this.productsList.slice(0, 20);
-    }
-
-    return this.productFuse.search(item.product_search.trim(), { limit: 20 })
-      .map(result => result.item);
-  },
-  productLabel(product) {
-    return product.name + ' — ' + product.category;
-  },
-  canCreateProduct(item) {
-    const name = item.product_search.trim().toLowerCase();
-
-    return name !== ''
-      && !this.productsList.some(product => product.name.toLowerCase() === name);
-  },
-  onProductSearch(item, event) {
-    item.product_id = '';
-    item.product_name = event.target.value.trim();
-    item.searchOpen = true;
-  },
-  prepareNewProduct(item) {
-    item.product_id = '';
-    item.product_name = item.product_search.trim();
-    item.searchOpen = false;
-  },
-  selectProduct(item, product) {
-    item.product_id = product.id;
-    item.product_name = product.name;
-    item.product_search = this.productLabel(product);
-    item.price = product.price;
-    item.searchOpen = false;
-  },
-}">
+<body x-data="purchaseForm()">
+  <script type="application/json" id="purchase-form-data">{
+    "suppliers": {{ suppliers|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }},
+    "products": {{ products|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }},
+    "items": {{ items|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT') b-or constant('JSON_HEX_AMP') b-or constant('JSON_INVALID_UTF8_SUBSTITUTE'))|raw }}
+  }</script>
   {{ include('components/sidebar-backdrop.twig') }}
   {{ include('components/app-sidebar.twig', {active: '/compras'}) }}
 
